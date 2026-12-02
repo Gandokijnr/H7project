@@ -1,0 +1,15 @@
+node_modules
+*.log*
+.nuxt
+.nitro
+.cache
+.output
+.data
+.env
+.env.*
+!.env.*.example
+dist
+test-results
+playwright-report
+supabase/.temp
+supabase/.branches

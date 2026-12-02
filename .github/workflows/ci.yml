@@ -1,0 +1,45 @@
+name: Foundation checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run db:start
+      - name: Verify live Supabase and staff workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          config="$(npx supabase status --output json)"
+          export NUXT_SUPABASE_URL="$(jq -er '.API_URL' <<< "$config")"
+          export NUXT_SUPABASE_PUBLISHABLE_KEY="$(jq -er '.PUBLISHABLE_KEY' <<< "$config")"
+          export NUXT_SUPABASE_SECRET_KEY="$(jq -er '.SECRET_KEY' <<< "$config")"
+          export HALL7_E2E_DB_URL="$(jq -er '.DB_URL' <<< "$config")"
+          export HALL7_E2E_MAIL_URL=http://127.0.0.1:54324
+          export NUXT_APP_ORIGIN=http://localhost:3000
+          export HALL7_E2E_SUPABASE=1
+          export HALL7_E2E_STAFF=1
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/core.sql
+          npm run test:e2e

@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import StaffPanel from '~/features/core/StaffPanel.vue'
+import DepartmentPanel from '~/features/core/DepartmentPanel.vue'
+import RolesPanel from '~/features/core/RolesPanel.vue'
+import WorkflowPanel from '~/features/core/WorkflowPanel.vue'
+import TaskPanel from '~/features/core/TaskPanel.vue'
+import AccountPanel from '~/features/core/AccountPanel.vue'
+import { usePermissions } from '~/features/core/data'
+
+definePageMeta({ layout: 'workspace', middleware: 'staff' })
+const route = useRoute()
+const { can, global } = usePermissions()
+const panels = {
+  tasks: { title: 'Assigned tasks', component: TaskPanel, allowed: () => true },
+  approvals: {
+    title: 'Approval inbox',
+    component: WorkflowPanel,
+    allowed: () => true,
+  },
+  workflows: {
+    title: 'Workflows',
+    component: WorkflowPanel,
+    allowed: () =>
+      can(
+        'workflows.view',
+        'workflows.create',
+        'workflows.manage',
+        'workflows.submit',
+      ),
+  },
+  staff: {
+    title: 'Staff management',
+    component: StaffPanel,
+    allowed: () => can('staff.view', 'staff.manage'),
+  },
+  departments: {
+    title: 'Departments',
+    component: DepartmentPanel,
+    allowed: () => can('departments.view', 'departments.manage'),
+  },
+  roles: {
+    title: 'Roles and permissions',
+    component: RolesPanel,
+    allowed: () => global('roles.view', 'roles.manage'),
+  },
+  settings: {
+    title: 'System settings',
+    component: AccountPanel,
+    allowed: () => global('settings.manage', 'settings.view'),
+  },
+  audit: {
+    title: 'Audit history',
+    component: AccountPanel,
+    allowed: () => global('audit.view'),
+  },
+  profile: {
+    title: 'Your profile',
+    component: AccountPanel,
+    allowed: () => true,
+  },
+  notifications: {
+    title: 'Notifications',
+    component: AccountPanel,
+    allowed: () => true,
+  },
+}
+const section = computed(() => String(route.params.section))
+const panel = computed(() =>
+  Object.hasOwn(panels, section.value)
+    ? panels[section.value as keyof typeof panels]
+    : null,
+)
+useHead(() => ({
+  title: panel.value ? panel.value.title + ' | Hall 7 ERP' : 'Hall 7 ERP',
+}))
+</script>
+
+<template>
+  <div>
+    <h1 class="mb-7 text-3xl font-semibold tracking-tight sm:text-4xl">
+      {{ panel?.title ?? 'Page unavailable' }}
+    </h1>
+    <component
+      :is="panel.component"
+      v-if="panel?.allowed()"
+      :key="section"
+      :section="section"
+    />
+    <p v-else>This area is unavailable with your current permissions.</p>
+  </div>
+</template>

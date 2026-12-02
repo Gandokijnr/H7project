@@ -1,0 +1,62 @@
+# Hall 7 ERP
+
+Hall 7 ERP is a single-company, workflow-driven application. The staff workspace includes organization and access administration, sequential approvals, tasks, notifications, and audit history.
+
+## Local development
+
+Use Node.js 24 LTS and npm. A Docker-compatible runtime is required for local Supabase.
+
+```sh
+npm ci
+npm run db:start
+npx supabase status
+```
+
+Copy `.env.development.example` to `.env`. Set `NUXT_SUPABASE_URL` and `NUXT_SUPABASE_PUBLISHABLE_KEY` to the local API URL and publishable key. Set the server-only `NUXT_SUPABASE_SECRET_KEY` to the local secret key and `NUXT_APP_ORIGIN=http://localhost:3000` for staff invitations. Start the app with `npm run dev`. The home page reports connectivity and links to staff sign-in. To use the status shell independently, set `NUXT_APP_ENVIRONMENT=development` and leave the Supabase URL and keys empty.
+
+Running `npm run dev` defaults to the development environment when `NUXT_APP_ENVIRONMENT` is unset. Set it explicitly when starting a built server.
+
+## Create the first administrator
+
+1. Create a confirmed Auth user with a password in Supabase Studio or the hosted Dashboard.
+2. Connect `psql` as a trusted project database operator, with the database connection in `PGDATABASE` or your standard libpq configuration. Run `psql -v staff_email=admin@example.test -v "staff_name=System Administrator" -f supabase/bootstrap-administrator.sql` with the actual Auth email.
+3. Sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Invitees set a password from the email before entering the workspace.
+
+Local Supabase captures invitation and reset emails in Mailpit on port 54324. The CLI config points to the checked-in [invite template](supabase/templates/invite.html) and [recovery template](supabase/templates/recovery.html). Configure the matching templates in each hosted project. Set the Auth Site URL to the app origin, add `<app-origin>/auth/password` to the redirect allowlist, and use a 12-character minimum password. Keep public signup and anonymous Auth disabled. [Supabase Auth email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+| Command                           | Purpose                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run db:start`                | Start local Supabase and apply pending migrations                                |
+| `npm run db:reset`                | Recreate the local database and replay migrations, discarding local data         |
+| `npm run lint`                    | Run ESLint                                                                       |
+| `npm run format:check`            | Check Prettier formatting                                                        |
+| `npm run typecheck`               | Check Nuxt and TypeScript types                                                  |
+| `npm run test:unit`               | Run Vitest                                                                       |
+| `npx playwright install chromium` | Install the Playwright browser                                                   |
+| `npm run test:e2e`                | Verify the shell and API in disconnected development. Run `npm run build` first. |
+| `npm run build`                   | Build the Nitro Node server                                                      |
+
+For Playwright against local Supabase, export the two Supabase variables in the test process and set `HALL7_E2E_SUPABASE=1` before running `npm run test:e2e`. The CI workflow also runs this check after starting Supabase. `GET /api/v1/health/live` checks the application. `GET /api/v1/health/ready` executes a migrated PostgreSQL function through Supabase and returns HTTP 200 only if it succeeds.
+
+To run Playwright with an installed Microsoft Edge browser, set `HALL7_E2E_BROWSER_CHANNEL=msedge`.
+
+The full staff acceptance suite needs a disposable local Supabase stack, Mailpit, and `psql`. Export the local URL, publishable and secret keys, `NUXT_APP_ORIGIN=http://localhost:3000`, `HALL7_E2E_SUPABASE=1`, `HALL7_E2E_STAFF=1`, `HALL7_E2E_DB_URL` from Supabase status, and `HALL7_E2E_MAIL_URL=http://127.0.0.1:54324`. Run `npm run test:e2e` after building. This suite creates test users and business records. Run the rollback-only SQL checks separately with `psql -v ON_ERROR_STOP=1 -f tests/database/core.sql`.
+
+## Staging and production
+
+Use a dedicated Supabase project for each environment. Configure the deployment platform using the variable names in `.env.staging.example` or `.env.production.example`. Set each deployment's HTTPS Supabase origin, publishable key, server-only secret key, and matching HTTPS application origin. The runtime loads credentials from the deployment environment.
+
+From an isolated checkout, link the CLI to the intended project using `npx supabase link --project-ref <ref>`. Review the target and pending migrations with `npx supabase db push --remote --dry-run` before running `npx supabase db push --remote`. Apply each release to staging before production. Deployment credentials and database passwords belong in the deployment secret store.
+
+Run `npm run build`, then start the server with `node .output/server/index.mjs` with the runtime variables already exported. The built Node server reads environment variables from its process. Check liveness and readiness after deployment.
+
+## Project documentation
+
+- [Architecture](docs/architecture.md)
+- [Database schema](docs/database-schema.md)
+- [Business rules](docs/business-rules.md)
+- [Permissions](docs/permissions.md)
+- [Implementation progress](docs/implementation-progress.md)
+- [Decision log](docs/decision-log.md)
+
+Local tooling follows the [Supabase CLI guide](https://supabase.com/docs/guides/local-development). Update the six documents above and this README as part of each implementation phase.

@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-canvas: #f5f4ef;
+  --color-surface: #ffffff;
+  --color-ink: #142b25;
+  --color-muted: #4c5e55;
+  --color-line: #dbe1d9;
+  --color-accent: #246850;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer components {
+  .erp-form {
+    @apply grid gap-4;
+  }
+
+  .erp-form label {
+    @apply grid gap-2 text-sm font-medium;
+  }
+
+  .erp-form :is(input:not([type='checkbox']), select, textarea) {
+    @apply min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-ink;
+  }
+
+  .erp-form .erp-check,
+  .erp-check {
+    @apply flex items-center gap-2 text-sm;
+  }
+
+  .erp-check input {
+    @apply size-4 accent-accent;
+  }
+
+  .erp-button,
+  .erp-primary {
+    @apply w-fit rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .erp-primary {
+    @apply border-transparent bg-ink text-white hover:bg-accent;
+  }
+
+  .erp-heading {
+    @apply mb-4 text-lg font-semibold tracking-tight;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
