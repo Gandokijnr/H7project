@@ -14,3 +14,42 @@ Use lower snake case, plural tables, UUID entity keys, `*_id` foreign keys, and 
 A record reference maps a future module type and record UUID to trusted department and project context. Workflows derive scope from the definition and optional reference. Tasks derive scope from a linked workflow, a reference, or the original assignee department. Scope remains attached to the operational record.
 
 Audit events store actor, action, target, timestamp, an optional workflow ID, and allowlisted previous and updated values. App roles have no write grants. Passwords, tokens, email addresses, free-form titles, and comment bodies are excluded from audit snapshots.
+
+## Phase 2
+
+| Object                                     | Contract                                                                                                                                           |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`                                 | Unique uppercase reference, self-referencing parent, staff manager, department, status, confirmation flag, and timestamps.                         |
+| `property_types`                           | Case-insensitive unique name and active flag.                                                                                                      |
+| `property_units`                           | Unique reference, fixed project, type, area in square metres, and `numeric(16,2)` NGN asking price. The API serializes amounts as decimal strings. |
+| `unit_reservations` and `unit_allocations` | Partial unique indexes allow one active row of each kind per unit.                                                                                 |
+| `project_availability`                     | Security-invoker counts using the same RLS scope as units.                                                                                         |
+| `project_files`                            | Scoped metadata for private Storage objects. Pending metadata becomes visible after the matching object is finalized.                              |
+
+Migrations `20261202060000_project_inventory.sql` and `20261202070000_inventory_commands.sql` add the schema, seeds, policies, and commands. Project locking serializes lifecycle operations and project status updates. Pricing and status history use `audit_events`.
+
+## Phase 3
+
+- `sales_leads` stores normalized contact keys, pipeline data, and an optional merge target. Partial unique indexes protect active phone and email identities. Merged keys remain detectable.
+- `sales_activity` retains both the visible lead and original lead IDs. `sales_inspections` links to an existing task and notification and enforces one open appointment per lead.
+- `sales_criteria`, `sales_settings`, and `sales_forecast_probabilities` hold administrator configuration.
+- `sales_offers` links a lead and existing property unit to a workflow instance. `sales_customers` keeps the original lead FK and `sales_customer_properties` supports multiple units per customer.
+- `notifications.deliver_at` controls when a recipient sees a reminder. `sales_dashboard()` calculates scoped stage totals and estimated NGN forecast values.
+
+Apply migrations `20261202080000_sales_crm.sql`, `20261202090000_sales_commands.sql`, and `20261202100000_sales_dashboard.sql` in that order.
+
+## Phase 4
+
+Apply `20261202110000_finance.sql`, `20261202120000_finance_commands.sql`, `20261202130000_finance_reporting.sql`, and `20261202140000_finance_access.sql` in filename order.
+
+| Object                               | Purpose                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `finance_purchases`                  | Customer, project, unit and representative references, agreed price and discount, contract snapshot, workflow reference and status. A partial unique index allows one active Finance purchase per unit. |
+| `finance_installments`               | User-defined deposit, installment, or full-payment obligations and dates.                                                                                                                               |
+| `finance_invoices`                   | Numbered invoice, schedule link, line items, due date, issuer, snapshot, and void status.                                                                                                               |
+| `finance_payments`                   | Normalized unique transaction reference, method, amount, dates, reviewer, outcome, and prior-payment reference for adjustments.                                                                         |
+| `finance_receipts`                   | Numbered immutable receipt revisions with issuer and transaction snapshots.                                                                                                                             |
+| `finance_evidence`                   | Scoped metadata for private payment evidence.                                                                                                                                                           |
+| `finance_balances` and related views | Exact verified totals, overdue balances, credits, completion, and schedule and invoice positions.                                                                                                       |
+
+Amounts are stored as `numeric(16,2)` and serialized as decimal strings. The dashboard aggregates signed verified transactions by payment date and projects and calculates current balances for contracts in the selected purchase-date cohort.

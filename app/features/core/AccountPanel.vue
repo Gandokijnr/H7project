@@ -37,7 +37,21 @@ const reference = reactive({
 const noticeLabels = {
   approval_requested: 'Approval requested',
   workflow_updated: 'Workflow decision recorded',
+  lead_assigned: 'Sales lead assigned',
+  inspection_reminder: 'Sales inspection reminder',
+  finance_due: 'Scheduled payment due',
+  finance_receipt: 'Payment receipt ready',
   task_assigned: 'Task assigned',
+}
+function noticeDestination(kind: keyof typeof noticeLabels, hasTask: boolean) {
+  if (kind === 'finance_due' || kind === 'finance_receipt')
+    return { path: '/workspace/finance', label: 'Open Finance' }
+  if (kind === 'lead_assigned')
+    return { path: '/workspace/sales', label: 'Open sales workspace' }
+  if (hasTask) return { path: '/workspace/tasks', label: 'Open tasks' }
+  if (kind === 'approval_requested')
+    return { path: '/workspace/approvals', label: 'Open approval inbox' }
+  return { path: '/workspace/workflows', label: 'Open workflows' }
 }
 
 async function load() {
@@ -211,22 +225,10 @@ function signOutAll() {
               >{{ new Date(notice.created_at).toLocaleString() }}</time
             >
             <NuxtLink
-              :to="
-                notice.task_id
-                  ? '/workspace/tasks'
-                  : notice.kind === 'approval_requested'
-                    ? '/workspace/approvals'
-                    : '/workspace/workflows'
-              "
+              :to="noticeDestination(notice.kind, !!notice.task_id).path"
               class="text-sm underline underline-offset-4"
             >
-              {{
-                notice.task_id
-                  ? 'Open tasks'
-                  : notice.kind === 'approval_requested'
-                    ? 'Open approval inbox'
-                    : 'Open workflows'
-              }}
+              {{ noticeDestination(notice.kind, !!notice.task_id).label }}
             </NuxtLink>
           </div>
           <button

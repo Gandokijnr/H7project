@@ -60,3 +60,27 @@ Run `npm run build`, then start the server with `node .output/server/index.mjs` 
 - [Decision log](docs/decision-log.md)
 
 Local tooling follows the [Supabase CLI guide](https://supabase.com/docs/guides/local-development). Update the six documents above and this README as part of each implementation phase.
+
+## Project inventory
+
+Open **Projects** to review the provisional portfolio, confirm project details, create units, and manage availability. Use **Property types** to manage the shared catalog. Project photographs and supporting files use private Storage and accept PDF, JPEG, PNG, and WebP files up to 10 MiB.
+
+Apply `20261202060000_project_inventory.sql` before `20261202070000_inventory_commands.sql`. If the Supabase SQL Editor reports `relation "public.project_files" does not exist`, check the selected project with `select to_regclass('public.project_files');`. A null result means the Phase 2 table migration is missing or did not finish. Apply the missing migrations in filename order. If you applied SQL manually, confirm which migrations finished before rerunning them or switching to CLI-based deployment.
+
+Run the rollback-only inventory checks with `psql -v ON_ERROR_STOP=1 -f tests/database/inventory.sql` against a disposable migrated database. CI runs these checks after starting Supabase.
+
+## Marketing and Sales CRM
+
+Open **Marketing and Sales** for the pipeline, dashboard, and customer records. Sales managers configure qualification criteria, pipeline probabilities, and a published offer workflow in **Sales settings**. The staff submitting offers need the existing workflow create and submit grants. Approvers use the existing Approval inbox.
+
+For CSV import, use a header row with `full_name`, `source`, and at least one of `phone` or `email`. Optional headers are `project_id`, `property_type_id`, `unit_id`, `budget`, `estimated_value`, `follow_up_at`, and `notes`. Use the source keys `website`, `meta_ads`, `whatsapp`, `calls`, `walk_ins`, `referrals`, and `events`. Follow-up timestamps need an ISO offset. Each batch is limited to 250 rows and is rolled back if a row is invalid or duplicates an existing lead.
+
+Run the rollback-only sales checks with `psql -v ON_ERROR_STOP=1 -f tests/database/sales.sql` against a disposable migrated database.
+
+## Finance
+
+Open **Finance** for property purchases, invoices, payments, receipts, and the collections dashboard. In **Finance settings**, select published contract and payment approval workflows and configure approved payment methods. Give Finance staff the matching role grants and use the existing workflow permissions for submission and approval. Recorders need someone else with verification authority to finalize a payment.
+
+A purchase draft requires an existing customer and unit, a sales representative on the original lead, and a schedule that totals the agreed price after the proposed discount. Submit the draft for approval and activate it after approval. For payments, record the transaction, attach evidence, submit for verification, and finalize the approved or rejected decision.
+
+Run the rollback-only finance checks with `psql -v ON_ERROR_STOP=1 -f tests/database/finance.sql` against a disposable migrated database.

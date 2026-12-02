@@ -27,4 +27,36 @@ Verified locally with a production build, linting, formatting, type checking, se
 
 Live Supabase acceptance is pending. The host has no Docker or Podman runtime. A read-only check of the project configured in the environment template failed at DNS resolution. The local browser run skipped the live invitation and recovery acceptance test. CI is configured to run it with a disposable Supabase and Mailpit stack.
 
-Phase 2 awaits instruction.
+## Phase 2
+
+- Added the provisional project portfolio, property types, units, availability totals, private media, and scoped history.
+- Added transactional inventory transitions, reservation cancellation and expiry, and duplicate reservation and allocation constraints.
+- Added database and browser verification for portfolio and inventory behavior.
+
+Verified the production build, linting, formatting, type checking, seven Vitest tests, and seven Playwright tests. Both SQL suites passed in an embedded PostgreSQL runtime, including scoped reads, duplicate reservation and allocation constraints, inactive projects, expiry, pricing history, and private file policies.
+
+Live Supabase API and Storage acceptance remain pending because Docker and Podman are unavailable on this host. CI includes simultaneous reservation requests and a private upload, finalization, and download.
+
+Construction progress remains scheduled for Phase 8.
+
+## Phase 3
+
+- Added scoped lead records, CSV import, duplicate detection, merging, assignment, activity history, and table and Kanban views.
+- Added inspection booking and outcomes, existing task and notification integration, qualification criteria, and existing workflow approvals.
+- Added customer conversion, unit associations, and scoped dashboard metrics and forecasts.
+
+The production build, type checking, linting, formatting, 13 Vitest tests, and eight Playwright tests passed. All three SQL suites passed in embedded PostgreSQL. The sales suite covered lead registration through conversion, normalized duplicates, atomic import rollback, merged history, timed reminders, scoped access, and approval and Payment guards.
+
+Live hosted Supabase acceptance remains pending. The live suite was skipped locally because Docker and Podman are unavailable. CI includes the sales SQL checks and authenticated API checks for registration, assigned visibility, and transition guards.
+
+## Phase 4
+
+- Added approved property purchases, configurable schedules, invoices, PDF previews and downloads, and private payment evidence.
+- Added idempotent payment recording and verification, refunds and reversals, receipts and reminders, Sales synchronization, and authorized customer and property summaries.
+- Added PostgreSQL balance verification and Finance browser and PDF tests.
+
+Verified the production build, type checking, linting, formatting, 15 unit tests, and nine browser tests. All four SQL suites passed in embedded PostgreSQL. Finance checks covered full and partial payments, installments, duplicates, rejection, overpayments, refunds, reversals, stale adjustment rejection, and unchanged contract prices after asking-price edits. Invoice and receipt routes also generated readable PDFs from an isolated production build using a local Supabase API fixture.
+
+Live Supabase acceptance remains pending. The local live test was skipped because Docker and Podman are unavailable. CI includes the Finance SQL suite against the migrated test database. Hosted deployments use the four Phase 4 migrations in filename order.
+
+Phase 5 awaits instruction.

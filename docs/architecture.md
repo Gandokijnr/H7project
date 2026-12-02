@@ -23,3 +23,21 @@ Reads use `GET /api/v1/core/<resource>` with bounded pagination and parent filte
 Use `apiHandler` with a static operation name. Success uses `{ data, requestId }`. Failures use `{ error: { code, message }, requestId }` with the HTTP status. Operational logs omit tokens, payloads, raw exceptions, connection details, and personal information. Business audit events use separate access-controlled storage.
 
 Add future modules under `app/features/<module>` and `server/modules/<module>`. Keep route adapters thin and integrate through the owning service. Resolve access from trusted database relationships. Register workflow and task references through an authorized surface. Commit business mutations and audit events together.
+
+## Project inventory
+
+Phase 2 owns its UI and data access under `app/features/inventory` and `server/modules/inventory`. The `/api/v1/inventory` routes reuse staff identity, the standard API envelope, validated commands, and existing grant evaluation. PostgreSQL repeats authorization and locks the project during inventory changes.
+
+Project and unit creation register the reusable references consumed by workflow and task commands. Inventory history reads scoped entries from the central audit table. File uploads use the staff user's existing Supabase session and private Storage.
+
+## Marketing and Sales CRM
+
+The CRM uses `app/features/sales` and `/api/v1/sales`. Nitro validates individual commands and parses CSV imports. PostgreSQL repeats permission checks and commits each command and its history together. Sales dashboard aggregates execute against staff-scoped RLS reads.
+
+Lead references integrate the CRM with existing workflows, tasks, audit events, and notifications. Inspections create or update the existing task and a timed in-app notification. Qualifying leads can request a configured approval workflow against an inventory unit. Customer conversion and property associations do not mutate inventory or payments.
+
+## Property finance
+
+The `/api/v1/finance` routes use the existing staff identity, API envelope, workflow engine, audit trail, and private Storage. Contract approvals and payment approvals attach to a purchase reference. Authorized commands lock the purchase while settling payments, writing audit events, issuing receipts, and updating Sales. RLS-scoped PostgreSQL views supply authoritative balances and schedule allocations.
+
+Invoices and receipts carry immutable party and amount snapshots. Nitro renders PDFs using those records and bundled fonts. Evidence is uploaded through the existing private bucket and finalized only after Storage reports the matching object. Customer and unit profiles show the same Finance balance view where the caller has access.

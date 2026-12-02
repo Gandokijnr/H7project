@@ -14,7 +14,26 @@ export default defineNuxtConfig({
     supabaseSecretKey: '',
     appOrigin: '',
   },
-  nitro: { preset: 'node-server' },
+  nitro: {
+    preset: 'node-server',
+    externals: {
+      inline: [
+        'pdf-lib',
+        '@pdf-lib/fontkit',
+        '@pdf-lib/standard-fonts',
+        '@pdf-lib/upng',
+        'pako',
+        'tslib',
+      ],
+    },
+    serverAssets: [
+      {
+        baseName: 'finance-fonts',
+        dir: 'node_modules/@fontsource/noto-sans/files',
+        pattern: '**/noto-sans-{latin,latin-ext}-400-normal.woff',
+      },
+    ],
+  },
   app: {
     head: {
       title: 'Hall 7 ERP',

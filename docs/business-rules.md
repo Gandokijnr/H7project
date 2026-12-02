@@ -8,3 +8,31 @@
 - Requesters cannot approve their own submissions. A stale revision cannot be reused for a decision. Workflow history, audit, and any notification commit with the state transition.
 - Tasks begin Open, may move between Open and In Progress, and can become Completed. Completed tasks can be archived. Comments remain linked to the original task.
 - Notifications belong to recipients. Marking them as read is idempotent. The approval inbox shows current pending assignments.
+
+## Project inventory
+
+- The seeded portfolio is provisional. Vostra Park is inactive. Bridge Garnet and Bridge Peridot are children of Bridge Apartment and Town Houses.
+- New units begin Available. The forward path is Available → Reserved → Sold → Allocated → Handed Over. Available and Unavailable can be toggled. Cancellation or expiry returns Reserved to Available. A due reservation cannot convert to a sale.
+- Active projects accept new units, reservations, and lifecycle advances. Inactive and completed projects allow reservation cleanup and metadata edits. Archived projects are read-only. Archiving requires resolving open reservations and allocations.
+- An optional reservation deadline can be entered. The expiry command processes up to 250 due records per project per request. Company confirmation is required before setting a default duration or scheduling automatic expiry.
+- The sold summary includes Sold, Allocated, and Handed Over units. Counts on inactive projects describe recorded inventory status.
+
+## Marketing and Sales
+
+- A lead needs at least one phone or email. Comparison uses lowercase trimmed email and digit-normalized phone, including equivalent Nigerian local and +234 formats. Authorized managers can merge alternate contact records and preserve both timelines. A source with an open inspection, offer, or customer record requires separate resolution.
+- Record a contact activity before Contacted. Booking requires an active interested project and assigned active representative. Record attendance and outcome at or after the appointment. Cancellation or a no-show returns the lead to Contacted.
+- Qualification requires a conducted inspection and enough points from active criteria. Disqualification and manual returns require a reason. Return paths check inspection and offer state.
+- A qualified lead can request an offer for a visible available or reserved unit in the active interested project. Offer Letter requires approval from a configured workflow. Payment requires future Finance integration. Offer document generation is scheduled for Phase 5.
+- Conversion copies existing lead contact details and preserves the original lead. Customer property associations are separate from sales, allocations, and verified payments.
+- Forecast is the estimated transaction value weighted by its stage probability for visible open leads. New leads count a rolling seven days. Aging measures time in the current stage. Forecast values are estimates.
+
+## Property finance
+
+- Contract approval covers the agreed price, discount, and complete schedule. The schedule must total the agreed price after discount. Finance records its own contract price and preserves it when the asking price changes.
+- Only an approved contract can activate. Invoices match one scheduled obligation. Line amounts must total that obligation. A void is recorded with a reason and leaves the historical invoice intact.
+- Payment evidence and a configured approval are required before a different Finance verifier can finalize the decision. Pending and rejected transactions have zero effect on official balances.
+- Verified payments are applied to outstanding obligations in due-date order. Excess verified collections are shown as credit. Refunds must reference a verified original and cannot exceed its remaining amount. A reversal offsets the remaining verified amount of a specified original payment. Each adjustment needs evidence, a reason, and approval. Original records are retained.
+- A verified positive payment issues one numbered receipt and synchronizes the originating Sales lead to Payment. This stage records that a verified event occurred. The Finance summary reflects subsequent adjustments and actual current settlement.
+- An approved adjustment that can no longer be applied against the original payment must be rejected at finalization. The attempted adjustment and its approval remain in history.
+- Receipt reissue creates a new numbered revision with a reason and is unavailable after a verified adjustment to the original. Due reminders appear at 09:00 Lagos time on the obligation date and are suppressed when covered. Receipt notifications are visible to the recorder.
+- Purchase and payment activity retain references to existing property and customer records. Unit stock and handover remain managed by the inventory lifecycle.

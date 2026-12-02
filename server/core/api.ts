@@ -11,6 +11,11 @@ const errors = {
   UNAUTHENTICATED: { status: 401, message: 'Authentication is required.' },
   FORBIDDEN: { status: 403, message: 'Access is denied.' },
   NOT_FOUND: { status: 404, message: 'Resource was not found.' },
+  DUPLICATE_LEAD: {
+    status: 409,
+    message:
+      'A lead with this phone or email already exists. Contact a sales manager to review it.',
+  },
   CONFLICT: {
     status: 409,
     message: 'The operation conflicts with the current state.',

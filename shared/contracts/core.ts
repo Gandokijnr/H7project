@@ -89,7 +89,14 @@ export interface Comment {
 }
 export interface Notice {
   id: string
-  kind: 'approval_requested' | 'workflow_updated' | 'task_assigned'
+  kind:
+    | 'approval_requested'
+    | 'workflow_updated'
+    | 'task_assigned'
+    | 'lead_assigned'
+    | 'inspection_reminder'
+    | 'finance_due'
+    | 'finance_receipt'
   read_at: string | null
   created_at: string
   task_id: string | null

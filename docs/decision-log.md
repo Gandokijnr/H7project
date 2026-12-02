@@ -12,3 +12,26 @@
 | 1     | Publish immutable sequential workflow versions.                   | Existing instances retain their steps when definitions change.                           |
 | 1     | Write state changes, history, audit, and notices transactionally. | Users see a consistent workflow or task outcome.                                         |
 | 1     | Use registered references for project scope.                      | Phase 1 can apply project permissions before a Projects module exists.                   |
+
+## Phase 2
+
+- Use fixed-precision NGN amounts and pass decimal strings through the API.
+- Seed proposed developments as unconfirmed records.
+- Serialize lifecycle operations by project and use partial unique indexes for active reservations and allocations.
+- Provide explicit expiry with optional deadlines while company policy is pending.
+- Use the existing workflow reference registry, audit infrastructure, and private bucket.
+
+## Phase 3
+
+- Normalize contact information in PostgreSQL, reject exact collisions, and preserve original lead identifiers on merged activity.
+- Reuse the core task, notification, and approval contracts for inspections and offers.
+- Separate CRM conversion and property associations from inventory sales and Finance verification.
+- Calculate preliminary forecast from configurable stage probabilities and estimated transaction values using scoped database reads.
+
+## Phase 4
+
+- Preserve contract terms and document details as snapshots and represent corrections as explicit audited events.
+- Require the existing approval engine for contracts, payments, refunds, and reversals. Separate recording from final verification.
+- Allocate net verified collections by due date and show overpayments as credit. Retain the original payment and each approved adjustment.
+- Generate numbered documents from immutable approved data and require a reason for voiding or reissuing.
+- Use separate purchase and transaction date dimensions for dashboard filters.

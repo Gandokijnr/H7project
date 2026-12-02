@@ -48,6 +48,8 @@ test('rejects an unauthenticated session request', async ({ request }) => {
   const commands = [
     '/api/v1/auth/invitations',
     '/api/v1/core/commands/workflow.approve',
+    '/api/v1/inventory/commands/unit.save',
+    '/api/v1/finance/commands/payment.settle',
   ]
   for (const path of commands) {
     const denied = await request.post(path, { data: {} })

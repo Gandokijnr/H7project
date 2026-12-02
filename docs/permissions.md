@@ -25,4 +25,24 @@ The catalog supports View, Create, Edit, Submit, Approve, Reject, Export, Archiv
 
 Nitro checks caller identity and permissions and validates inputs. The database repeats command checks, uses RLS for reads, and denies direct table writes. The bootstrap role is immutable. The application prevents removal or deactivation of the last active global system administrator. Workflow authority also requires the current step assignment. Staff cannot approve their own requests.
 
-Deactivation denies access immediately. Reactivation requires a newly created Auth session. The Auth identity remains available for history. Disable public signup and anonymous Auth in every environment. The private Storage bucket has no ERP object grants.
+Deactivation denies access immediately. Reactivation requires a newly created Auth session. The Auth identity remains available for history. Disable public signup and anonymous Auth in every environment.
+
+## Phase 2
+
+Portfolio reads use `projects.view` or `projects.manage`. Inventory reads use `inventory.view` or `inventory.manage` and expose the associated project. `projects.create` applies globally or to the portfolio department. Edit and archive have separate grants. `inventory.create` and `inventory.edit` control metadata. `inventory.manage` also controls reservation and lifecycle commands. Global `property_types.manage` controls the shared catalog.
+
+Project and department scopes match stored IDs. Assigned scope matches the project manager. File uploads require management permission on the project or unit. Finalized files inherit read access from their project or unit. Private Storage policies restrict access to matching inventory object paths.
+
+## Phase 3
+
+`sales.view` and `sales.manage` enable CRM reads within the caller scope. `sales.create` permits individual registration and CSV imports. `sales.edit` permits operations on visible in-scope leads, including activities, inspections, qualification, and conversion. Assigned scope matches the current representative. `sales.manage` in global, Sales department, or the matching project scope permits assignment and merging. Global or Sales department management controls shared settings.
+
+Project and unit selectors use their existing project and inventory read grants. Offer submission also requires the existing workflow create and submit grants. Approvers need the normal workflow grant and current step assignment. Sales commands cannot verify a payment or move any lead into Payment.
+
+## Phase 4
+
+- `finance.view` enables scoped reads of purchases, balances, invoices, evidence, receipts, and reporting. Project and department grants follow the purchase. Assigned read scope matches its recorded sales representative.
+- `finance.manage` authorizes contract drafts, activation, invoices, and receipt reissues. Global or Finance department management controls shared workflow and method settings.
+- `finance.record` authorizes recording transactions, evidence uploads, and submitting one's recorded payments. Requesters also require workflow create and submit grants.
+- `finance.verify` authorizes finalizing the workflow result. The recorder cannot finalize their own transaction, and existing workflow grants and explicit approver assignment still govern approval.
+- Sales and Administration need explicit Finance grants for Finance operations. Direct client writes to financial records are denied.

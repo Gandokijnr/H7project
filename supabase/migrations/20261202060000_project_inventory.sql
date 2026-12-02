@@ -87,6 +87,14 @@ create index project_files_project_idx on public.project_files(project_id,unit_i
 insert into public.property_types(name) values
   ('Land'),('Apartments'),('Townhouses'),('Detached houses'),('Semi-detached houses'),('Commercial units'),('Retail spaces');
 
+insert into public.departments(name) values ('Projects') on conflict(name) do nothing;
+create table erp_private.portfolio_department (
+  singleton boolean primary key default true check(singleton),
+  department_id uuid not null references public.departments(id)
+);
+insert into erp_private.portfolio_department(department_id) select id from public.departments where name='Projects';
+revoke all on erp_private.portfolio_department from public,anon,authenticated;
+
 insert into public.projects(reference,name,location,category,status,department_id)
 select p.reference,p.name,p.location,p.category,p.status,d.id from (values
   ('CAPE','The Cape','Apo Saraji',null,'active'),
@@ -154,11 +162,12 @@ create policy project_files_read on public.project_files for select to authentic
 );
 
 create view public.project_availability with (security_invoker=true) as
-select project_id, count(*) filter(where status='available') as available,
-  count(*) filter(where status='reserved') as reserved,
-  count(*) filter(where status in ('sold','allocated','handed_over')) as sold,
-  count(*) filter(where status='unavailable') as unavailable
-from public.property_units group by project_id;
+select p.id as project_id, count(*) filter(where u.status='available') as available,
+  count(*) filter(where u.status='reserved') as reserved,
+  count(*) filter(where u.status in ('sold','allocated','handed_over')) as sold,
+  count(*) filter(where u.status='unavailable') as unavailable
+from public.projects p left join public.property_units u on u.project_id=p.id
+where erp_private.inventory_read(p.id) group by p.id;
 
 revoke all on public.projects,public.property_types,public.property_units,public.unit_reservations,
   public.unit_allocations,public.project_files,public.project_availability from public,anon,authenticated;

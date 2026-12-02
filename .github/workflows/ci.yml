@@ -24,7 +24,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run db:start
-      - name: Verify live Supabase and staff workflows
+      - name: Verify live Supabase, staff, and inventory
         shell: bash
         run: |
           set -euo pipefail
@@ -42,4 +42,7 @@ jobs:
             sudo apt-get install -y postgresql-client
           fi
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/core.sql
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/inventory.sql
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/sales.sql
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/finance.sql
           npm run test:e2e

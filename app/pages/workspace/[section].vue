@@ -5,12 +5,39 @@ import RolesPanel from '~/features/core/RolesPanel.vue'
 import WorkflowPanel from '~/features/core/WorkflowPanel.vue'
 import TaskPanel from '~/features/core/TaskPanel.vue'
 import AccountPanel from '~/features/core/AccountPanel.vue'
+import ProjectPanel from '~/features/inventory/ProjectPanel.vue'
+import PropertyTypePanel from '~/features/inventory/PropertyTypePanel.vue'
+import SalesPanel from '~/features/sales/SalesPanel.vue'
+import FinancePanel from '~/features/finance/FinancePanel.vue'
+import { financeAccess } from '#shared/validation/finance'
+import { salesAccess } from '#shared/validation/sales'
 import { usePermissions } from '~/features/core/data'
+import { inventoryAccess, typeAccess } from '#shared/validation/inventory'
 
 definePageMeta({ layout: 'workspace', middleware: 'staff' })
 const route = useRoute()
 const { can, global } = usePermissions()
 const panels = {
+  finance: {
+    title: 'Finance',
+    component: FinancePanel,
+    allowed: () => can(...financeAccess),
+  },
+  sales: {
+    title: 'Marketing and Sales',
+    component: SalesPanel,
+    allowed: () => can(...salesAccess),
+  },
+  projects: {
+    title: 'Project portfolio',
+    component: ProjectPanel,
+    allowed: () => can(...inventoryAccess),
+  },
+  'property-types': {
+    title: 'Property types',
+    component: PropertyTypePanel,
+    allowed: () => can(...typeAccess),
+  },
   tasks: { title: 'Assigned tasks', component: TaskPanel, allowed: () => true },
   approvals: {
     title: 'Approval inbox',

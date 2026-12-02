@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useStaffSession } from '~/features/auth/session'
 import { usePermissions } from '~/features/core/data'
+import { inventoryAccess, typeAccess } from '#shared/validation/inventory'
+import { salesAccess } from '#shared/validation/sales'
+import { financeAccess } from '#shared/validation/finance'
 
 const session = useStaffSession()
 const { can, global } = usePermissions()
@@ -15,6 +18,18 @@ const links = computed(() =>
   [
     { slug: 'tasks', label: 'Assigned tasks', visible: true },
     { slug: 'approvals', label: 'Approval inbox', visible: true },
+    { slug: 'finance', label: 'Finance', visible: can(...financeAccess) },
+    {
+      slug: 'sales',
+      label: 'Marketing and Sales',
+      visible: can(...salesAccess),
+    },
+    { slug: 'projects', label: 'Projects', visible: can(...inventoryAccess) },
+    {
+      slug: 'property-types',
+      label: 'Property types',
+      visible: can(...typeAccess),
+    },
     {
       slug: 'workflows',
       label: 'Workflows',

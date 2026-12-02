@@ -175,11 +175,11 @@ test('invites staff and enforces permissions, workflow order and deactivation', 
     await invitedContext.close()
   }
 
-  const adminLogin = await createClient(
-    url,
-    key,
-    options,
-  ).auth.signInWithPassword({ email: adminEmail, password })
+  const adminClient = createClient(url, key, options)
+  const adminLogin = await adminClient.auth.signInWithPassword({
+    email: adminEmail,
+    password,
+  })
   const inviteLogin = await createClient(
     url,
     key,
@@ -274,6 +274,111 @@ test('invites staff and enforces permissions, workflow order and deactivation', 
   expect((await notices.json()).data).toEqual(
     expect.arrayContaining([expect.objectContaining({ task_id: task })]),
   )
+
+  const inventoryPath = '/api/v1/inventory'
+  async function inventory(action: string, data: object) {
+    const response = await administrator.post(
+      inventoryPath + '/commands/' + action,
+      data,
+    )
+    expect(response.status()).toBe(200)
+    return (await response.json()).data as { id: string; path?: string }
+  }
+  const { id: projectId } = await inventory('project.save', {
+    name: 'Verification project ' + suffix,
+    reference: 'TEST-' + suffix,
+    status: 'active',
+    confirmed: true,
+  })
+  const { id: propertyTypeId } = await inventory('type.save', {
+    name: 'Verification type ' + suffix,
+    active: true,
+  })
+  const { id: unit } = await inventory('unit.save', {
+    projectId,
+    propertyTypeId,
+    reference: 'UNIT-' + suffix,
+    unitNumber: 'A-1',
+    askingPrice: '99999999999999.99',
+  })
+  const unitResponse = await administrator.get(
+    inventoryPath + '/units?project=' + projectId,
+  )
+  expect((await unitResponse.json()).data).toEqual([
+    expect.objectContaining({ id: unit, asking_price: '99999999999999.99' }),
+  ])
+  const reservePath = inventoryPath + '/commands/unit.reserve'
+  const attempts = await Promise.all([
+    administrator.post(reservePath, { id: unit }),
+    administrator.post(reservePath, { id: unit }),
+  ])
+  expect(attempts.map((response) => response.status()).sort()).toEqual([
+    200, 409,
+  ])
+  expect((await staff.post(reservePath, { id: unit })).status()).toBe(403)
+  const totals = await administrator.get(
+    inventoryPath + '/availability?project=' + projectId,
+  )
+  expect((await totals.json()).data).toEqual([
+    expect.objectContaining({ reserved: 1, available: 0 }),
+  ])
+
+  const file = await inventory('document.prepare', {
+    projectId,
+    name: 'Verification.pdf',
+    kind: 'document',
+    mimeType: 'application/pdf',
+  })
+  if (!file.path) throw new Error('Expected a prepared storage path.')
+  const storage = adminClient.storage.from('erp-private')
+  const uploaded = await storage.upload(
+    file.path,
+    new Blob(['%PDF-1.4\n%%EOF'], { type: 'application/pdf' }),
+  )
+  expect(uploaded.error).toBeNull()
+  await inventory('document.finalize', { id: file.id })
+  expect((await storage.download(file.path)).error).toBeNull()
+
+  const salesRole = await administrator.command('role.save', {
+    name: 'Verification sales rep ' + suffix,
+    permissions: ['sales.view', 'sales.edit'],
+  })
+  await administrator.command('role.assign', {
+    staffId,
+    roleId: salesRole,
+    scope: 'assigned',
+  })
+  const leadResponse = await administrator.post(
+    '/api/v1/sales/commands/lead.create',
+    {
+      fullName: 'Verification prospect',
+      email: 'prospect-' + suffix + '@example.test',
+      source: 'website',
+      projectId,
+    },
+  )
+  expect(leadResponse.status()).toBe(200)
+  const leadId = (await leadResponse.json()).data.id as string
+  const beforeAssignment = await staff.get('/api/v1/sales/leads?id=' + leadId)
+  expect(beforeAssignment.status()).toBe(200)
+  expect((await beforeAssignment.json()).data).toEqual([])
+  const assigned = await administrator.post(
+    '/api/v1/sales/commands/lead.assign',
+    {
+      id: leadId,
+      representativeId: staffId,
+    },
+  )
+  expect(assigned.status()).toBe(200)
+  const afterAssignment = await staff.get('/api/v1/sales/leads?id=' + leadId)
+  expect((await afterAssignment.json()).data).toEqual([
+    expect.objectContaining({ id: leadId }),
+  ])
+  const bypass = await staff.post('/api/v1/sales/commands/lead.stage', {
+    id: leadId,
+    stage: 'contacted',
+  })
+  expect(bypass.status()).toBe(409)
 
   await administrator.command('staff.edit', {
     id: staffId,

@@ -39,7 +39,7 @@ export const commandSchemas = {
   'role.save': z.object({
     id: optionalId,
     name,
-    permissions: z.array(z.string().regex(/^[a-z]+\.[a-z]+$/)).max(100),
+    permissions: z.array(z.string().regex(/^[a-z][a-z_]*\.[a-z]+$/)).max(100),
   }),
   'role.assign': z
     .object({
