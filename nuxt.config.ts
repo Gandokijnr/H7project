@@ -13,8 +13,6 @@ export default defineNuxtConfig({
     supabasePublishableKey: '',
     supabaseSecretKey: '',
     appOrigin: '',
-    adminSetupEmail: '',
-    adminSetupCode: '',
   },
   nitro: {
     preset: process.env.VERCEL ? 'vercel' : 'node-server',

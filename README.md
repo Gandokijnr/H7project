@@ -18,14 +18,13 @@ Running `npm run dev` defaults to the development environment when `NUXT_APP_ENV
 
 ## Create the first administrator
 
-1. Apply the migrations and configure `NUXT_ADMIN_SETUP_EMAIL` as `abahgideon111@gmail.com`.
-2. Generate a random setup code of at least 32 characters and set it as the server-only `NUXT_ADMIN_SETUP_CODE`. Never put the code in client configuration or commit it.
-3. Open `/hall7_ipass`, enter the setup code, administrator name, and a password of at least 12 characters. Registration creates the confirmed Auth account and grants the first system-administrator role. The endpoint refuses further registration once any system administrator exists.
-4. Remove or clear `NUXT_ADMIN_SETUP_CODE` after setup, then sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Invitees set a password from the email before entering the workspace.
+1. Apply the database migrations. In Supabase Auth, enable email signup and email confirmations, set the Site URL to the app origin, and allow redirects to `<app-origin>/auth/password`.
+2. Open `/hall7_ipass` and register with an email address, name, and password of at least 12 characters. Confirm the email from the confirmation message. The first verified signup to complete the claim becomes the system administrator; the claim is atomic, so simultaneous signups cannot both become administrators.
+3. Sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Later public signups do not receive staff access; staff must be invited.
 
 The trusted-operator alternative remains available: create a confirmed Auth user, then run `psql -v staff_email=admin@example.test -v "staff_name=System Administrator" -f supabase/bootstrap-administrator.sql` as a trusted project database operator.
 
-Local Supabase captures invitation and reset emails in Mailpit on port 54324. The CLI config points to the checked-in [invite template](supabase/templates/invite.html) and [recovery template](supabase/templates/recovery.html). Configure the matching templates in each hosted project. Set the Auth Site URL to the app origin, add `<app-origin>/auth/password` to the redirect allowlist, and use a 12-character minimum password. Keep public signup and anonymous Auth disabled. [Supabase Auth email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+Local Supabase captures confirmation, invitation, and reset emails in Mailpit on port 54324. The CLI config points to the checked-in [confirmation template](supabase/templates/confirmation.html), [invite template](supabase/templates/invite.html), and [recovery template](supabase/templates/recovery.html). Configure matching templates in each hosted project. Keep email confirmations enabled and anonymous Auth disabled. Public Auth signup is enabled to support initial administrator registration; after setup, further signups remain uninvited and cannot enter the ERP workspace. [Supabase Auth email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
 
 | Command                           | Purpose                                                                          |
 | --------------------------------- | -------------------------------------------------------------------------------- |

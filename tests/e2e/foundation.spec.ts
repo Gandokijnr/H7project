@@ -21,7 +21,7 @@ test('renders the first-administrator setup page', async ({ page }) => {
   ).toBeVisible()
   await expect(
     page.getByText(
-      'First-administrator setup is not configured for this deployment.',
+      'First-administrator registration is not configured for this deployment.',
     ),
   ).toBeVisible()
 })

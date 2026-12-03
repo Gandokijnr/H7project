@@ -5,7 +5,6 @@ import {
   entityIdSchema,
   paginationSchema,
 } from '../../shared/validation/common'
-import { adminBootstrapSchema } from '../../shared/validation/core'
 
 const development = {
   appEnvironment: 'development',
@@ -58,15 +57,6 @@ describe('runtime configuration', () => {
     ).toThrow()
   })
 
-  it('requires complete server-only credentials when initial setup is enabled', () => {
-    expect(() =>
-      parseRuntimeConfig({
-        ...development,
-        adminSetupEmail: 'abahgideon111@gmail.com',
-        adminSetupCode: 'a'.repeat(32),
-      }),
-    ).toThrow('Invalid runtime configuration')
-  })
 })
 
 describe('shared validation', () => {
@@ -86,25 +76,4 @@ describe('shared validation', () => {
     )
   })
 
-  it('requires a strong password and high-entropy setup code for bootstrap', () => {
-    const request = {
-      email: 'abahgideon111@gmail.com',
-      displayName: 'First administrator',
-      password: 'SufficientPass123/',
-      setupCode: 'a'.repeat(32),
-    }
-    expect(adminBootstrapSchema.safeParse(request).success).toBe(true)
-    expect(
-      adminBootstrapSchema.safeParse({
-        ...request,
-        password: 'short',
-      }).success,
-    ).toBe(false)
-    expect(
-      adminBootstrapSchema.safeParse({
-        ...request,
-        setupCode: 'short',
-      }).success,
-    ).toBe(false)
-  })
 })

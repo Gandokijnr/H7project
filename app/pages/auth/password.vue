@@ -8,7 +8,7 @@ const ready = ref(false)
 const busy = ref(false)
 const session = useStaffSession()
 let token = ''
-let type: 'invite' | 'recovery' = 'invite'
+let type: 'invite' | 'recovery' | 'signup' = 'invite'
 let verified = false
 
 onMounted(() => {
@@ -20,9 +20,15 @@ onMounted(() => {
   )
   const purpose = params.get('type')
   token = params.get('token_hash') ?? ''
-  if ((purpose === 'invite' || purpose === 'recovery') && token) {
+  if (
+    (purpose === 'invite' || purpose === 'recovery' || purpose === 'signup') &&
+    token
+  ) {
     type = purpose
     ready.value = true
+    if (type === 'signup') {
+      message.value = 'Confirm your email to finish registration.'
+    }
   } else {
     message.value =
       'Open a valid invitation or reset email to set your password.'
@@ -47,11 +53,13 @@ async function submit() {
       token = ''
       verified = true
     }
-    const { error } = await auth.updateUser({ password: password.value })
-    if (error) {
-      message.value =
-        'The password could not be saved. Choose a different password and try again.'
-      return
+    if (type !== 'signup') {
+      const { error } = await auth.updateUser({ password: password.value })
+      if (error) {
+        message.value =
+          'The password could not be saved. Choose a different password and try again.'
+        return
+      }
     }
     await session.finishSignIn()
     await navigateTo('/workspace/tasks')
@@ -70,9 +78,15 @@ async function submit() {
 
 <template>
   <div class="max-w-md">
-    <h1 class="mb-6 text-3xl font-semibold">Set your password</h1>
+    <h1 class="mb-6 text-3xl font-semibold">
+      {{ type === 'signup' ? 'Confirm your email' : 'Set your password' }}
+    </h1>
     <UiCard>
-      <form v-if="ready" class="erp-form" @submit.prevent="submit">
+      <form
+        v-if="ready && type !== 'signup'"
+        class="erp-form"
+        @submit.prevent="submit"
+      >
         <label
           >New password<input
             v-model="password"
@@ -91,6 +105,14 @@ async function submit() {
         /></label>
         <button class="erp-primary" :disabled="busy">Save password</button>
       </form>
+      <button
+        v-else-if="ready"
+        class="erp-primary"
+        :disabled="busy"
+        @click="submit"
+      >
+        {{ busy ? 'Confirming…' : 'Confirm email and continue' }}
+      </button>
       <p v-if="message" class="mt-4" role="status">{{ message }}</p>
     </UiCard>
   </div>

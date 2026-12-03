@@ -62,7 +62,7 @@ export const useStaffSession = defineStore('staffSession', () => {
       } catch {
         await logout()
         throw new Error(
-          'This staff account is inactive or has no valid invitation.',
+          'This account has no active staff profile or invitation. The first administrator may already have been registered.',
         )
       }
     }

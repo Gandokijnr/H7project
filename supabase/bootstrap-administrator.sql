@@ -21,6 +21,7 @@ begin
     (select id from public.departments where name='Executive Management'));
   insert into public.role_assignments(role_id,staff_id,scope)
     values ('00000000-0000-4000-8000-000000000001',staff_id_value,'global');
+  insert into erp_private.admin_bootstrap_state default values;
   insert into public.audit_events(action,record_type,record_id)
     values ('staff.bootstrap','staff',staff_id_value);
 end;

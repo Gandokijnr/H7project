@@ -14,25 +14,10 @@ const runtimeSchema = z
     appOrigin: z
       .union([z.url({ protocol: /^https?$/ }), z.literal('')])
       .optional(),
-    adminSetupEmail: z.union([z.email().max(254), z.literal('')]).optional(),
-    adminSetupCode: z
-      .union([z.string().min(32).max(256), z.literal('')])
-      .optional(),
   })
   .superRefine((config, ctx) => {
     const { appEnvironment, supabaseUrl, supabasePublishableKey } = config
-    const { supabaseSecretKey, appOrigin, adminSetupEmail, adminSetupCode } =
-      config
-    if (
-      adminSetupCode &&
-      (!adminSetupEmail || !supabaseUrl || !supabaseSecretKey || !appOrigin)
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['adminSetupCode'],
-        message: 'Supply the admin setup email and server credentials',
-      })
-    }
+    const { supabaseSecretKey, appOrigin } = config
     if (supabaseSecretKey && (!supabaseUrl || !appOrigin)) {
       ctx.addIssue({
         code: 'custom',

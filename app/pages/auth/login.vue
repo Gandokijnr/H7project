@@ -74,6 +74,13 @@ async function submit() {
       >
         {{ reset ? 'Back to sign in' : 'Forgot password?' }}
       </button>
+      <NuxtLink
+        v-if="!reset"
+        class="mt-4 block underline underline-offset-4"
+        to="/hall7_ipass"
+      >
+        Register the first administrator
+      </NuxtLink>
     </UiCard>
   </div>
 </template>

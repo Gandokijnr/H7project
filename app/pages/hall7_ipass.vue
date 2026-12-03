@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import type { ApiSuccess } from '#shared/contracts/api'
+import { staffAuth } from '~/features/auth/session'
 
 type BootstrapStatus = {
   enabled: boolean
   available: boolean
-  email?: string
 }
 
 const setup = ref<BootstrapStatus | null>(null)
+const email = ref('')
 const displayName = ref('')
-const setupCode = ref('')
 const password = ref('')
 const confirmation = ref('')
 const busy = ref(false)
 const loading = ref(true)
-const complete = ref(false)
 const message = ref('')
 
 function getErrorMessage(error: unknown) {
@@ -47,8 +46,8 @@ onMounted(async () => {
       '/api/v1/auth/bootstrap',
     )
     setup.value = response.data
-  } catch {
-    message.value = 'Administrator setup is currently unavailable.'
+  } catch (error) {
+    message.value = getErrorMessage(error)
   } finally {
     loading.value = false
   }
@@ -59,32 +58,31 @@ async function submit() {
     message.value = 'The passwords must match.'
     return
   }
-  if (!setup.value?.email) return
+  if (!setup.value?.available) return
 
   busy.value = true
   message.value = ''
   try {
-    await $fetch<ApiSuccess<{ registered: boolean }>>(
-      '/api/v1/auth/bootstrap',
-      {
-        method: 'POST',
-        body: {
-          email: setup.value.email,
-          displayName: displayName.value,
-          password: password.value,
-          setupCode: setupCode.value,
-        },
+    const { error } = await (
+      await staffAuth()
+    ).auth.signUp({
+      email: email.value.trim().toLowerCase(),
+      password: password.value,
+      options: {
+        data: { display_name: displayName.value.trim() },
+        emailRedirectTo: new URL(
+          '/auth/password',
+          window.location.origin,
+        ).href,
       },
-    )
-    complete.value = true
-    if (setup.value) setup.value.available = false
+    })
+    if (error) throw error
     message.value =
-      'The first administrator account is ready. Sign in to invite staff.'
+      'Check your email and confirm your address. You can sign in after confirmation.'
   } catch (error) {
     message.value = getErrorMessage(error)
   } finally {
     busy.value = false
-    setupCode.value = ''
     password.value = ''
     confirmation.value = ''
   }
@@ -96,30 +94,28 @@ async function submit() {
     <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
       Hall 7 ERP
     </p>
-    <h1 class="mb-3 text-3xl font-semibold">Set up the first administrator</h1>
+    <h1 class="mb-3 text-3xl font-semibold">Register the first administrator</h1>
     <p class="mb-6 text-muted">
-      Register the initial administrator account. Once complete, this setup page
-      cannot be used to create another administrator.
+      The first person to confirm their email and complete registration becomes
+      the administrator. Later accounts need an invitation from staff.
     </p>
 
     <UiCard>
-      <p v-if="loading" role="status">Checking setup availability...</p>
+      <p v-if="loading" role="status">Checking registration availability...</p>
       <template v-else-if="!setup">
         <p role="alert">
-          {{ message || 'Administrator setup is currently unavailable.' }}
+          {{ message || 'Registration is currently unavailable.' }}
         </p>
       </template>
-      <template v-else-if="!setup?.enabled">
+      <template v-else-if="!setup.enabled">
         <p role="status">
-          First-administrator setup is not configured for this deployment.
+          First-administrator registration is not configured for this deployment.
         </p>
       </template>
-      <template v-else-if="!setup.available || complete">
+      <template v-else-if="!setup.available">
         <p role="status">
-          {{
-            message ||
-            'First-administrator setup is complete. Sign in to continue.'
-          }}
+          First-administrator registration is complete. Sign in or ask an
+          administrator for an invitation.
         </p>
         <NuxtLink
           class="mt-4 inline-block underline underline-offset-4"
@@ -132,8 +128,9 @@ async function submit() {
         <label>
           Work email
           <input
-            :value="setup.email"
-            readonly
+            v-model="email"
+            required
+            maxlength="254"
             type="email"
             autocomplete="email"
           />
@@ -145,15 +142,6 @@ async function submit() {
             required
             maxlength="120"
             autocomplete="name"
-          />
-        </label>
-        <label>
-          One-time setup code
-          <input
-            v-model="setupCode"
-            required
-            type="password"
-            autocomplete="off"
           />
         </label>
         <label>

@@ -26,12 +26,6 @@ export const invitationSchema = z.object({
   displayName: name,
   departmentId: optionalId,
 })
-export const adminBootstrapSchema = z.object({
-  email: z.email().max(254),
-  displayName: name,
-  password: z.string().min(12).max(128),
-  setupCode: z.string().min(32).max(256),
-})
 export const commandSchemas = {
   'profile.edit': z.object({ displayName: name }),
   'staff.edit': z.object({

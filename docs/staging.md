@@ -3,9 +3,9 @@
 ## Provisioning
 
 1. Provision a dedicated Supabase staging project with separate staff, Storage, and database credentials. Use synthetic or expressly approved acceptance data.
-2. Apply the migrations in filename order, ending with `20261202180000_initial_admin_setup.sql`. When using the SQL Editor, apply only missing migrations. Use the linked CLI migration workflow when the database migration history is already maintained by the CLI.
+2. Apply the migrations in filename order, ending with `20261203000000_public_first_admin_signup.sql`. When using the SQL Editor, apply only missing migrations. Use the linked CLI migration workflow when the database migration history is already maintained by the CLI.
 3. Configure the Node 24 hosting service with `NUXT_APP_ENVIRONMENT=staging` and the settings in `.env.staging.example`. Supply the staging Supabase URL and keys and the HTTPS app origin. Keep the secret key in the hosting secret store. Build with `npm ci` and `npm run build`, then start `node .output/server/index.mjs`.
-4. Configure staging Supabase Auth with public signup disabled, the staging site origin, the password callback, and the project invite and recovery templates. Bootstrap the first administrator using the one-time setup route in the README or the trusted-operator alternative. Clear the setup code after registration. Configure invitations to use approved stakeholder test mailboxes.
+4. Configure staging Supabase Auth with email signup and email confirmations enabled, the staging site origin, the `/auth/password` redirect, and the project confirmation, invite, and recovery templates. The first verified signup at `/hall7_ipass` atomically claims the initial administrator role; later uninvited signups do not get ERP access. Configure invitations to use approved stakeholder test mailboxes.
 5. Assign separate test staff for Sales entry, designated workflow review, Finance recording, Finance verification, KYC review, Administration issuance, and allocation. Publish workflow versions, set the offer and Finance workflows, and publish company-approved document text and explicit project allocation rules.
 6. Set `HALL7_STAGING_URL` and `HALL7_STAGING_SUPABASE_URL` to the HTTPS origins, then run `npm run test:staging`. This checks readiness, project binding, and unauthenticated access denial. It does not write data.
 
