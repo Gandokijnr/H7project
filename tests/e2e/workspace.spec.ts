@@ -13,6 +13,7 @@ test('shows assigned work and keeps administration out of staff navigation', asy
   }
   const createdAt = '2026-12-02T09:00:00Z'
   let taskStatus = 'open'
+  let admin = false
   let readAt: string | null = null
 
   await page.addInitScript(
@@ -44,8 +45,17 @@ test('shows assigned work and keeps administration out of staff navigation', asy
       case '/api/v1/auth/session':
         data = {
           profile: { ...member, active: true, manager_id: null },
-          permissions: ['tasks.edit'],
-          globalPermissions: [],
+          permissions: admin
+            ? ['tasks.edit', 'staff.manage', 'finance.view']
+            : ['tasks.edit'],
+          globalPermissions: admin
+            ? [
+                'staff.manage',
+                'finance.view',
+                'roles.manage',
+                'settings.manage',
+              ]
+            : [],
         }
         break
       case '/api/v1/core/tasks':
@@ -116,11 +126,18 @@ test('shows assigned work and keeps administration out of staff navigation', asy
     page.getByRole('heading', { name: 'Assigned tasks' }),
   ).toBeVisible()
   const navigation = page.getByRole('navigation', { name: 'Workspace' })
+  const dailyWork = navigation.getByRole('region', { name: 'Daily work' })
+  await expect(
+    dailyWork.getByText('Track and update your tasks.'),
+  ).toBeVisible()
+  await expect(
+    navigation.getByRole('heading', { name: 'Reports and controls' }),
+  ).toHaveCount(0)
   await expect(
     navigation.getByRole('link', { name: 'Approval inbox' }),
   ).toBeVisible()
   await expect(
-    navigation.getByRole('link', { name: 'Staff', exact: true }),
+    navigation.getByRole('link', { name: 'Staff accounts', exact: true }),
   ).toHaveCount(0)
   await expect(
     navigation.getByRole('link', { name: 'Roles and permissions' }),
@@ -147,5 +164,23 @@ test('shows assigned work and keeps administration out of staff navigation', asy
   await mobile.getByRole('link', { name: 'Tasks' }).click()
   await expect(
     page.getByRole('heading', { name: 'Assigned tasks' }),
+  ).toBeVisible()
+  admin = true
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.reload()
+  await expect(
+    navigation
+      .getByRole('region', { name: 'People and organization' })
+      .getByRole('link', { name: 'Staff accounts' }),
+  ).toBeVisible()
+  await expect(
+    navigation
+      .getByRole('region', { name: 'Finance and documents' })
+      .getByRole('link', { name: 'Finance' }),
+  ).toBeVisible()
+  await expect(
+    navigation
+      .getByRole('region', { name: 'Reports and controls' })
+      .getByRole('link', { name: 'Roles and permissions' }),
   ).toBeVisible()
 })

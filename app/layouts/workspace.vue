@@ -16,82 +16,170 @@ onMounted(() => {
   expanded.value = window.matchMedia('(min-width: 1024px)').matches
 })
 const message = ref('')
-const links = computed(() =>
+const navigation = computed(() =>
   [
     {
-      slug: 'customer-portal',
-      label: 'Customer portal',
-      visible:
-        global('portal.manage') || can(...financeAccess, 'relations.view'),
+      label: 'Daily work',
+      links: [
+        {
+          slug: 'my-work',
+          label: 'My work',
+          description: 'See your deadlines and assigned records.',
+          visible: true,
+        },
+        {
+          slug: 'tasks',
+          label: 'Assigned tasks',
+          description: 'Track and update your tasks.',
+          visible: true,
+        },
+        {
+          slug: 'approvals',
+          label: 'Approval inbox',
+          description: 'Review items awaiting your decision.',
+          visible: true,
+        },
+        {
+          slug: 'notifications',
+          label: 'Notifications',
+          description: 'Read alerts and reminders.',
+          visible: true,
+        },
+      ],
     },
     {
-      slug: 'integrations',
-      label: 'Integrations',
-      visible: global('integrations.manage'),
-    },
-    { slug: 'my-work', label: 'My work', visible: true },
-    {
-      slug: 'reporting',
-      label: 'Management reporting',
-      visible: global('reporting.view'),
-    },
-    { slug: 'tasks', label: 'Assigned tasks', visible: true },
-    { slug: 'hr', label: 'Human Resources', visible: true },
-    { slug: 'approvals', label: 'Approval inbox', visible: true },
-    {
-      slug: 'client-relations',
-      label: 'Client Relations',
-      visible: can('relations.view'),
-    },
-    {
-      slug: 'administration',
-      label: 'Administration',
-      visible: can(...adminAccess),
-    },
-    { slug: 'finance', label: 'Finance', visible: can(...financeAccess) },
-    {
-      slug: 'sales',
-      label: 'Marketing and Sales',
-      visible: can(...salesAccess),
-    },
-    { slug: 'projects', label: 'Projects', visible: can(...inventoryAccess) },
-    {
-      slug: 'property-types',
-      label: 'Property types',
-      visible: can(...typeAccess),
+      label: 'Sales and client service',
+      links: [
+        {
+          slug: 'sales',
+          label: 'Marketing and Sales',
+          description: 'Manage leads, inspections and offers.',
+          visible: can(...salesAccess),
+        },
+        {
+          slug: 'client-relations',
+          label: 'Client Relations',
+          description: 'Handle complaints and support tickets.',
+          visible: can('relations.view'),
+        },
+        {
+          slug: 'customer-portal',
+          label: 'Customer portal',
+          description: 'Manage access and review submissions.',
+          visible:
+            global('portal.manage') || can(...financeAccess, 'relations.view'),
+        },
+      ],
     },
     {
-      slug: 'workflows',
-      label: 'Workflows',
-      visible: can(
-        'workflows.view',
-        'workflows.create',
-        'workflows.manage',
-        'workflows.submit',
-      ),
+      label: 'Property and construction',
+      links: [
+        {
+          slug: 'projects',
+          label: 'Projects and inventory',
+          description: 'Manage developments, units and site work.',
+          visible: can(...inventoryAccess),
+        },
+        {
+          slug: 'property-types',
+          label: 'Property types',
+          description: 'Configure property categories.',
+          visible: can(...typeAccess),
+        },
+      ],
     },
     {
-      slug: 'staff',
-      label: 'Staff',
-      visible: can('staff.view', 'staff.manage'),
+      label: 'Finance and documents',
+      links: [
+        {
+          slug: 'finance',
+          label: 'Finance',
+          description: 'Manage purchases, payments and receipts.',
+          visible: can(...financeAccess),
+        },
+        {
+          slug: 'administration',
+          label: 'Administration',
+          description: 'Handle KYC, documents and allocations.',
+          visible: can(...adminAccess),
+        },
+      ],
     },
     {
-      slug: 'departments',
-      label: 'Departments',
-      visible: can('departments.view', 'departments.manage'),
+      label: 'People and organization',
+      links: [
+        {
+          slug: 'hr',
+          label: 'Human Resources',
+          description: 'Manage HR records, leave and onboarding.',
+          visible: true,
+        },
+        {
+          slug: 'staff',
+          label: 'Staff accounts',
+          description: 'Manage staff invitations and accounts.',
+          visible: can('staff.view', 'staff.manage'),
+        },
+        {
+          slug: 'departments',
+          label: 'Departments',
+          description: 'Manage teams and department heads.',
+          visible: can('departments.view', 'departments.manage'),
+        },
+      ],
     },
     {
-      slug: 'roles',
-      label: 'Roles and permissions',
-      visible: global('roles.view', 'roles.manage'),
+      label: 'Reports and controls',
+      links: [
+        {
+          slug: 'reporting',
+          label: 'Management reporting',
+          description: 'Review KPIs and export reports.',
+          visible: global('reporting.view'),
+        },
+        {
+          slug: 'workflows',
+          label: 'Workflow setup',
+          description: 'Configure and publish approval workflows.',
+          visible: can(
+            'workflows.view',
+            'workflows.create',
+            'workflows.manage',
+            'workflows.submit',
+          ),
+        },
+        {
+          slug: 'roles',
+          label: 'Roles and permissions',
+          description: 'Control who can see and do what.',
+          visible: global('roles.view', 'roles.manage'),
+        },
+        {
+          slug: 'integrations',
+          label: 'Integrations',
+          description: 'Configure providers and monitor jobs.',
+          visible: global('integrations.manage'),
+        },
+        {
+          slug: 'settings',
+          label: 'System settings',
+          description: 'Update organization settings.',
+          visible: global('settings.manage', 'settings.view'),
+        },
+        {
+          slug: 'audit',
+          label: 'Audit history',
+          description: 'Review recorded changes and actions.',
+          visible: global('audit.view'),
+        },
+      ],
     },
-    {
-      slug: 'settings',
-      label: 'System settings',
-      visible: global('settings.manage', 'settings.view'),
-    },
-    { slug: 'audit', label: 'Audit history', visible: global('audit.view') },
-  ].filter((link) => link.visible),
+  ]
+    .map((group) => ({
+      ...group,
+      links: group.links.filter((link) => link.visible),
+    }))
+    .filter((group) => group.links.length),
 )
 const mobileLinks = computed(() =>
   [
@@ -167,24 +255,51 @@ async function signOut() {
       <aside
         v-show="expanded"
         id="workspace-navigation"
-        class="border-b border-line px-4 py-5 lg:sticky lg:top-16 lg:min-h-[calc(100dvh-4rem)] lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0"
+        class="border-b border-line px-4 py-5 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-4rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0"
       >
         <nav
           aria-label="Workspace"
-          class="grid gap-1 sm:grid-cols-2 lg:grid-cols-1"
+          class="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-1"
         >
-          <NuxtLink
-            v-for="link in links"
-            :key="link.slug"
-            :to="'/workspace/' + link.slug"
-            class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface"
-            :class="{
-              'bg-ink text-white hover:bg-ink':
-                route.params.section === link.slug,
-            }"
+          <section
+            v-for="(group, index) in navigation"
+            :key="group.label"
+            :aria-labelledby="'workspace-group-' + index"
           >
-            {{ link.label }}
-          </NuxtLink>
+            <h2
+              :id="'workspace-group-' + index"
+              class="border-b border-line px-3 pb-2 text-xs font-semibold text-muted"
+            >
+              {{ group.label }}
+            </h2>
+            <ul class="mt-1 space-y-1">
+              <li v-for="link in group.links" :key="link.slug">
+                <NuxtLink
+                  :to="'/workspace/' + link.slug"
+                  :aria-describedby="'workspace-description-' + link.slug"
+                  class="block rounded-lg px-3 py-2 text-sm font-semibold"
+                  :class="
+                    route.params.section === link.slug
+                      ? 'bg-ink text-white'
+                      : 'hover:bg-surface'
+                  "
+                >
+                  {{ link.label }}
+                  <span
+                    :id="'workspace-description-' + link.slug"
+                    aria-hidden="true"
+                    class="mt-0.5 block text-xs font-normal"
+                    :class="
+                      route.params.section === link.slug
+                        ? 'text-white/90'
+                        : 'text-muted'
+                    "
+                    >{{ link.description }}</span
+                  >
+                </NuxtLink>
+              </li>
+            </ul>
+          </section>
         </nav>
       </aside>
       <main

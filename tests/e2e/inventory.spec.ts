@@ -197,7 +197,9 @@ test('manages a portfolio project, property types and visible availability', asy
   await expect(page.getByText('Property type saved.')).toBeVisible()
   await expect(page.getByText('Duplexes', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await page
+    .getByRole('link', { name: 'Projects and inventory', exact: true })
+    .click()
   await page.getByRole('button', { name: 'Create project' }).click()
   await page.getByLabel('Project name').fill('Test Development')
   await page.getByLabel('Unique reference').fill('TEST-PROJECT')

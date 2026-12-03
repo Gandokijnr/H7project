@@ -134,7 +134,7 @@ test('invites staff and enforces permissions, workflow order and deactivation', 
   )
 
   await signIn(page, adminEmail, password)
-  await page.getByRole('link', { name: 'Staff', exact: true }).click()
+  await page.getByRole('link', { name: 'Staff accounts', exact: true }).click()
   await page.getByLabel('Full name').fill(`Invited staff ${suffix}`)
   await page.getByLabel('Work email').fill(inviteEmail)
   await page
@@ -153,7 +153,7 @@ test('invites staff and enforces permissions, workflow order and deactivation', 
       password,
     )
     await expect(
-      invitedPage.getByRole('link', { name: 'Staff', exact: true }),
+      invitedPage.getByRole('link', { name: 'Staff accounts', exact: true }),
     ).toHaveCount(0)
     await invitedPage
       .getByText(`Invited staff ${suffix}`, { exact: true })
