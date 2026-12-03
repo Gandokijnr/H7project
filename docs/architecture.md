@@ -51,3 +51,7 @@ Document drafts render the current approved template version with values from th
 ## Advanced workflows and legal revisions
 
 Workflow instances still pin a published version. A step may require all its named approvers in parallel. The existing row lock and revision check serialize each recorded decision. Pending approvers use the existing inbox and notifications. Legal agreements use the Administration template and approval path. Each revision is a separate document with its own reference and a link to the prior version.
+
+## Client Relations
+
+The Client Relations workspace links to the Sales customer and property records. Financial summaries use the existing Finance API, and issued-document attachments use the existing Administration repository and download authorization. Ticket assignments create shared tasks. Manual escalations can start a published workflow, and the deadline job sends scoped in-app notifications with duplicate suppression.

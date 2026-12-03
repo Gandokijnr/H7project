@@ -114,7 +114,12 @@ function canEditProject(item: Project) {
   return item.status !== 'archived' && can('projects.edit', 'projects.manage')
 }
 async function startEdit(item?: Project) {
-  if (busy.value || (item && !canEditProject(item))) return
+  if (
+    busy.value ||
+    item?.status === 'archived' ||
+    (item && !canEditProject(item))
+  )
+    return
   confirmArchive.value = false
   edit.value = {
     id: item?.id ?? null,

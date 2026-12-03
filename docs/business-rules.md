@@ -50,3 +50,9 @@
 - Parallel approval requires every pending approver at a step before the next step starts. A rejection or return closes the current approval round. Requesters cannot approve their own submissions.
 - A reassignment requires a reason, an eligible replacement, and the current workflow revision. It leaves the step deadline intact.
 - Legal agreements use Hall 7 supplied templates and configured review workflows. Revisions keep the customer, project, unit, and purchase context and preserve earlier versions.
+
+## Client Relations
+
+- A ticket progresses through Open, Assigned, In Progress, Resolved, and Closed. Resolution requires notes. Reopening requires a reason and a new resolution deadline, starts a fresh cycle, and keeps prior history.
+- The start of work records the first response. Dashboard averages use each ticket's current cycle. An overdue response or resolution triggers one notification per matching supervisor and cycle.
+- Internal notes require the internal communication grant. A customer communication label describes an interaction that staff recorded. Survey ratings represent recorded feedback on a five-point scale.

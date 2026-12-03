@@ -41,9 +41,15 @@ const noticeLabels = {
   inspection_reminder: 'Sales inspection reminder',
   finance_due: 'Scheduled payment due',
   finance_receipt: 'Payment receipt ready',
+  relations_escalation: 'Client Relations ticket escalated',
   task_assigned: 'Task assigned',
 }
 function noticeDestination(kind: keyof typeof noticeLabels, hasTask: boolean) {
+  if (kind === 'relations_escalation')
+    return {
+      path: '/workspace/client-relations',
+      label: 'Open Client Relations',
+    }
   if (kind === 'finance_due' || kind === 'finance_receipt')
     return { path: '/workspace/finance', label: 'Open Finance' }
   if (kind === 'lead_assigned')

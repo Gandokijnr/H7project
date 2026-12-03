@@ -67,6 +67,13 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 - Workflow steps store additional approvers and an optional deadline in hours. Instances store the current pending approvers and calculated due date. History stores optional decision and reassignment comments.
 - Administration documents store a SHA-256 digest of the UTF-8 body and, for legal revisions, an optional unique predecessor reference. The document digest covers the stored text. An electronic signature will require separate evidence for the exact signed artifact.
 
+## Client Relations
+
+- `relations_officers` associates a staff officer with an existing Sales customer. `relations_tickets` stores references, assignment, deadlines, and lifecycle revision. `relations_ticket_history` preserves decisions and notes across reopened cycles.
+- `relations_communications` distinguishes internal notes from customer communications. Ticket and communication attachments reference existing Administration documents.
+- `relations_rules` and `relations_escalations` store supervisor rules and one notification event per ticket cycle, deadline, and recipient.
+- `relations_questionnaires` stores rating and feedback prompts. `relations_surveys` links each recorded answer to one existing ticket, interaction, or fully paid active purchase.
+
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
 - `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.

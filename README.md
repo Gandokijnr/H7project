@@ -112,3 +112,7 @@ Open **Administration** to view client portfolios, upload and review private KYC
 Phase 5 accepts approved UTF-8 plain-text templates, either pasted or uploaded as `.txt`. The application supplies field values and PDF layout. It does not author company terms. Follow the [staging runbook](docs/staging.md) for deployment and stakeholder acceptance. The rollback-only MVP database test is `tests/database/administration.sql`.
 
 Use `.env.staging.example` to configure a separate staging deployment. Run `npm run test:staging` before stakeholder testing and record the hosted results alongside the local evidence in [implementation progress](docs/implementation-progress.md).
+
+## Client Relations
+
+Open **Client Relations** to review customer communications, manage requests and complaints, or record satisfaction feedback. In **Settings**, publish categories and questionnaires and configure supervisors and deadline rules before processing tickets. Use the [staging runbook](docs/staging.md) to verify the scheduler and cross-department ticket handoff.

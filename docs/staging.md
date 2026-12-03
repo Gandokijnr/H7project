@@ -40,3 +40,11 @@ The acceptance scope covers the implemented staff and approvals, Sales, property
 For each scenario, record the date, tester and role, staging record references, observed result, and any defect link. Capture the Sales stage after offer issuance and payment verification, the official balance and receipt reference, the inventory status, and the number of active allocations. Keep credentials and KYC files out of the test evidence.
 
 Run the browser journey with separate authorized accounts and verify the actual confirmation email, private uploads and downloads, issued PDF, and receipt. Record stakeholder sign-off after these hosted checks. Local automated results are in [implementation progress](implementation-progress.md).
+
+## Client Relations acceptance
+
+1. Assign `relations.view` and `relations.edit` to an officer, `relations.manage` to a supervisor, and `relations.internal` only where appropriate. Publish a test category, questionnaire, and an escalation rule pointing to the test supervisor.
+2. Enable Supabase Cron in staging. Check for the `hall7-relations-escalation` job. If Cron was enabled after the migration, register it using `select cron.schedule('hall7-relations-escalation','*/5 * * * *','select public.relations_escalate_due()');` as the project database operator.
+3. Open an existing customer, assign the officer, log a customer call and an internal note, and check visibility using a separate staff account without the internal grant.
+4. Register and assign a test complaint with a near-term response deadline. Confirm that the assigned task appears. Let the deadline pass and verify one supervisor notification and escalation entry, then wait through another job run and confirm there is no duplicate.
+5. Start work, resolve with notes, close, and record satisfaction feedback. Reopen with a new deadline and confirm the original resolution remains in history. Check the dashboard counters and verify that private attachments still use the repository's access controls.

@@ -88,3 +88,12 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - Added legal agreement templates, revision links, stored content digests, and pending legal review and overdue approval counts in Administration.
 - Database regression cases cover parallel votes, stale revisions, reassignment, comments, legal revision links, hash verification, and the existing Sales, Finance, and Administration handoffs.
 - Outstanding work includes Delegation of Authority matching and financial thresholds, temporary delegation, escalation, document expiry and additional access classification, and signing with evidence tied to the exact issued artifact. A text digest alone cannot serve as signing evidence.
+
+## Phase 7
+
+- Added the Client Relations workspace on existing Sales customers, with officer assignment, scoped communications and internal notes, property associations, and existing Finance balances.
+- Added complaint and request registration, assignment, task notifications, status history, resolution, closure, and reopening. Rules match priority, category, department, and deadline. Manual escalation can start a published workflow. The deadline job sends deduplicated supervisor notifications.
+- Added questionnaires and staff-recorded responses, existing repository document attachments, and dashboard metrics.
+- The rollback test covers the full complaint path, including manual workflow escalation, duplicate suppression for an overdue notification, restricted internal notes, resolution history after reopening, and satisfaction reporting.
+- All eight embedded PostgreSQL suites, 17 unit tests, and 13 browser tests passed. One browser test requiring live Supabase and test mailboxes was skipped.
+- Hosted verification remains pending. Enable Supabase Cron and confirm delivery with scoped test accounts before live use. Attachments reference existing issued or archived documents. Survey recording is staff-assisted.

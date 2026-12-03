@@ -48,3 +48,9 @@
 
 - Use all-required approval within a parallel step. Keep the existing workflow row lock and optimistic revision so two decisions cannot advance the same revision.
 - Represent a legal revision as a new workflow-reviewed document linked to its predecessor. Digest stored text for comparison metadata and retain issued versions.
+
+## Phase 7
+
+- Extend the Sales customer record through a separate officer association. Keep assignments, communications, complaints, and surveys in Client Relations.
+- Link existing issued repository documents and reuse their download authorization. Record staff-assisted survey results and retain the published prompts referenced by each result.
+- Schedule overdue notifications in PostgreSQL and keep manual escalation approvals on the shared workflow engine.

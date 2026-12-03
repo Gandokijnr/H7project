@@ -58,3 +58,10 @@ Project and unit selectors use their existing project and inventory read grants.
 ## Advanced workflow and legal access
 
 Pending parallel approvers use the same workflow permissions and scope as sequential approvers. A scoped workflow manager can reassign a pending decision to an eligible staff member. Agreement drafts, issuance, and revisions use the existing Administration document permissions. Use a separate review step for Legal and assign approved reviewers before publishing an agreement template.
+
+## Client Relations
+
+- `relations.view` grants scoped access. Customer contact details and communications require profile scope. Assigned ticket staff can work on tickets within their grants.
+- `relations.edit` permits authorized ticket transitions, communication entries, and satisfaction responses. `relations.manage` controls assignment and escalation. Global management controls the shared categories, questionnaires, and escalation rules.
+- `relations.internal` is required in addition to profile access for internal communications. Existing Finance and Administration permissions still control balances and document downloads.
+- Only the database scheduler and service role can invoke overdue escalation. Recipient notifications grant no access to the underlying customer record by themselves.

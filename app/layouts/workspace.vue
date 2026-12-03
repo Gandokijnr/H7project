@@ -20,6 +20,11 @@ const links = computed(() =>
     { slug: 'tasks', label: 'Assigned tasks', visible: true },
     { slug: 'approvals', label: 'Approval inbox', visible: true },
     {
+      slug: 'client-relations',
+      label: 'Client Relations',
+      visible: can('relations.view'),
+    },
+    {
       slug: 'administration',
       label: 'Administration',
       visible: can(...adminAccess),

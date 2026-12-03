@@ -47,4 +47,5 @@ jobs:
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/sales.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/finance.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/administration.sql
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/relations.sql
           npm run test:e2e

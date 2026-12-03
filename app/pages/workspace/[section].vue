@@ -10,6 +10,7 @@ import PropertyTypePanel from '~/features/inventory/PropertyTypePanel.vue'
 import SalesPanel from '~/features/sales/SalesPanel.vue'
 import FinancePanel from '~/features/finance/FinancePanel.vue'
 import AdminPanel from '~/features/administration/AdminPanel.vue'
+import RelationsPanel from '~/features/relations/RelationsPanel.vue'
 import { adminAccess } from '#shared/validation/administration'
 import { financeAccess } from '#shared/validation/finance'
 import { salesAccess } from '#shared/validation/sales'
@@ -20,6 +21,11 @@ definePageMeta({ layout: 'workspace', middleware: 'staff' })
 const route = useRoute()
 const { can, global } = usePermissions()
 const panels = {
+  'client-relations': {
+    title: 'Client Relations',
+    component: RelationsPanel,
+    allowed: () => can('relations.view'),
+  },
   administration: {
     title: 'Administration',
     component: AdminPanel,
