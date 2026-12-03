@@ -26,6 +26,15 @@ test('renders the first-administrator setup page', async ({ page }) => {
   ).toBeVisible()
 })
 
+test('links staff sign-in to first-administrator registration', async ({
+  page,
+}) => {
+  await page.goto('/auth/login')
+  await expect(
+    page.getByRole('link', { name: 'Register the first administrator' }),
+  ).toHaveAttribute('href', '/hall7_ipass')
+})
+
 test('serves liveness with a correlation ID and no cache', async ({
   request,
 }) => {

@@ -58,6 +58,10 @@ Amounts are stored as `numeric(16,2)` and serialized as decimal strings. The das
 
 Apply `20261202150000_administration.sql`, `20261202160000_administration_commands.sql`, and `20261202170000_administration_integration.sql` in filename order.
 
+## Initial administrator
+
+Apply `20261202180000_initial_admin_setup.sql` and `20261203000000_public_first_admin_signup.sql` after the core staff and access migrations. The latter records a permanent bootstrap-completed marker and allows only the first email-confirmed signup to claim the global administrator role. The claim is serialized with staff invitation operations; later public signups receive no ERP staff profile.
+
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
 - `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.

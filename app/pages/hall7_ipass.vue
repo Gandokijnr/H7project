@@ -63,7 +63,7 @@ async function submit() {
   busy.value = true
   message.value = ''
   try {
-    const { error } = await (
+    const { data, error } = await (
       await staffAuth()
     ).auth.signUp({
       email: email.value.trim().toLowerCase(),
@@ -74,6 +74,18 @@ async function submit() {
       },
     })
     if (error) throw error
+    if (data.session) {
+      const { error: signOutError } = await (
+        await staffAuth()
+      ).auth.signOut({ scope: 'local' })
+      if (signOutError)
+        throw new Error(
+          'Email confirmation is disabled and the temporary session could not be cleared. Sign out before continuing.',
+        )
+      throw new Error(
+        'Email confirmation must be enabled before the first administrator can register.',
+      )
+    }
     message.value =
       'Check your email and confirm your address. You can sign in after confirmation.'
   } catch (error) {
