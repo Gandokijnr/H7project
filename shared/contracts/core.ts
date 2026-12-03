@@ -110,6 +110,7 @@ export interface Notice {
     | 'finance_due'
     | 'finance_receipt'
     | 'relations_escalation'
+    | 'hr_review_reminder'
   read_at: string | null
   created_at: string
   task_id: string | null

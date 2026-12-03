@@ -18,6 +18,7 @@ const message = ref('')
 const links = computed(() =>
   [
     { slug: 'tasks', label: 'Assigned tasks', visible: true },
+    { slug: 'hr', label: 'Human Resources', visible: true },
     { slug: 'approvals', label: 'Approval inbox', visible: true },
     {
       slug: 'client-relations',

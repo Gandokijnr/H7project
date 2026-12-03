@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import StaffPanel from '~/features/core/StaffPanel.vue'
+import HrPanel from '~/features/hr/HrPanel.vue'
 import DepartmentPanel from '~/features/core/DepartmentPanel.vue'
 import RolesPanel from '~/features/core/RolesPanel.vue'
 import WorkflowPanel from '~/features/core/WorkflowPanel.vue'
@@ -21,6 +22,7 @@ definePageMeta({ layout: 'workspace', middleware: 'staff' })
 const route = useRoute()
 const { can, global } = usePermissions()
 const panels = {
+  hr: { title: 'Human Resources', component: HrPanel, allowed: () => true },
   'client-relations': {
     title: 'Client Relations',
     component: RelationsPanel,

@@ -42,9 +42,11 @@ const noticeLabels = {
   finance_due: 'Scheduled payment due',
   finance_receipt: 'Payment receipt ready',
   relations_escalation: 'Client Relations ticket escalated',
+  hr_review_reminder: 'HR review or certification reminder',
   task_assigned: 'Task assigned',
 }
 function noticeDestination(kind: keyof typeof noticeLabels, hasTask: boolean) {
+  if (kind === 'hr_review_reminder') return { path: '/workspace/hr', label: 'Open Human Resources' }
   if (kind === 'relations_escalation')
     return {
       path: '/workspace/client-relations',
