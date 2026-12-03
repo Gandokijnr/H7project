@@ -17,7 +17,7 @@ export default defineNuxtConfig({
     adminSetupCode: '',
   },
   nitro: {
-    preset: 'node-server',
+    preset: process.env.VERCEL ? 'vercel' : 'node-server',
     externals: {
       inline: [
         'pdf-lib',

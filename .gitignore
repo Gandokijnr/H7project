@@ -4,9 +4,13 @@ node_modules
 .nitro
 .cache
 .output
+.vercel
 .data
 .env
 .env.*
+.env.development.example
+.env.staging.example
+.env.production.example
 !.env.*.example
 dist
 test-results

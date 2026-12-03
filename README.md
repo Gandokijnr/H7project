@@ -49,6 +49,8 @@ The full staff acceptance suite needs a disposable local Supabase stack, Mailpit
 
 Use a dedicated Supabase project for each environment. Configure the deployment platform using the variable names in `.env.staging.example` or `.env.production.example`. Set each deployment's HTTPS Supabase origin, publishable key, server-only secret key, and matching HTTPS application origin. The runtime loads credentials from the deployment environment.
 
+Vercel builds use Nitro's Vercel preset and emit `.vercel/output`; leave Vercel's custom Output Directory unset rather than pointing it at `dist`.
+
 From an isolated checkout, link the CLI to the intended project using `npx supabase link --project-ref <ref>`. Review the target and pending migrations with `npx supabase db push --remote --dry-run` before running `npx supabase db push --remote`. Apply each release to staging before production. Deployment credentials and database passwords belong in the deployment secret store.
 
 Run `npm run build`, then start the server with `node .output/server/index.mjs` with the runtime variables already exported. The built Node server reads environment variables from its process. Check liveness and readiness after deployment.
