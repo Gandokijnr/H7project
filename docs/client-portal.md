@@ -13,6 +13,8 @@ The customer portal is available at `/portal`. Staff use **Customer portal** in 
 
 ## Acceptance tests
 
+Customers choose their first password from the invitation email. For recovery, use **Reset password** on the customer sign-in page. Publish the checked-in email templates so the links can be opened from a different browser or device. If the hosted project uses Supabase’s code-based recovery link, open it in the same browser tab where the reset was requested. Request a fresh email if the link has expired or has already been used.
+
 1. Invite two independent test buyers with separate customers, purchases, invoices, legal agreements, and a private staff note each. Activate both through their own mailboxes. Check password recovery and ensure a separate staff session does not open the portal.
 2. Exchange the purchase, invoice, document, ticket, and attachment IDs between the two test accounts using browser requests. Confirm access is refused and each user's dashboard contains only their own records. Verify that staff notes, approval comments, and internal reports are absent.
 3. Upload payment evidence and verify that Finance can open it within its purchase scope. Confirm the official balance is unchanged until a staff member completes the existing Finance verification workflow.

@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test'
 
+test('customer password form accepts invitation and recovery callback formats', async ({
+  page,
+}) => {
+  for (const suffix of [
+    '#type=invite&token_hash=test-invite',
+    '?type=recovery&token_hash=test-recovery',
+    '?code=test-pkce',
+    '#type=recovery&access_token=test-access&refresh_token=test-refresh',
+  ]) {
+    await page.goto('/portal/login')
+    await page.goto('/portal/password' + suffix)
+    await expect(page.getByLabel('New password')).toBeVisible()
+    await expect(page.getByLabel('Confirm password')).toBeVisible()
+    await expect(page).toHaveURL(/\/portal\/password$/)
+  }
+  await page.goto('/portal/login')
+  await page.goto('/portal/password#error_code=otp_expired')
+  await expect(
+    page.getByText('This link is invalid or expired.', { exact: false }),
+  ).toBeVisible()
+  await expect(page.getByLabel('New password')).toHaveCount(0)
+})
+
 test('private portal endpoints require a customer or authorized staff session', async ({
   request,
 }) => {

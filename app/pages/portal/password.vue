@@ -5,22 +5,52 @@ const { busy, feedback, run } = useOperation()
 const ready = ref(false)
 const password = ref('')
 const confirmed = ref('')
-let token = ''
-let type: 'invite' | 'recovery' = 'invite'
+type PasswordLink =
+  | { token_hash: string; type: 'invite' | 'recovery' }
+  | { code: string }
+  | { access_token: string; refresh_token: string }
+let link: PasswordLink | undefined
 let verified = false
+const linkError = ref('')
 onMounted(() => {
-  const params = new URLSearchParams(window.location.hash.slice(1))
+  const fragment = new URLSearchParams(window.location.hash.slice(1))
+  const query = new URLSearchParams(window.location.search)
   window.history.replaceState(
     window.history.state,
     '',
     window.location.pathname,
   )
-  const requestType = params.get('type')
-  token = params.get('token_hash') ?? ''
-  if ((requestType === 'invite' || requestType === 'recovery') && token) {
-    type = requestType
-    ready.value = true
+  if (
+    [fragment, query].some(
+      (params) => params.has('error') || params.has('error_code'),
+    )
+  ) {
+    linkError.value =
+      'This link is invalid or expired. Request a new password reset email.'
+    return
   }
+  const code = query.get('code')
+  if (code) link = { code }
+  else {
+    for (const params of [fragment, query]) {
+      const type = params.get('type')
+      const token_hash = params.get('token_hash')
+      if ((type === 'invite' || type === 'recovery') && token_hash) {
+        link = { type, token_hash }
+        break
+      }
+    }
+    const access_token = fragment.get('access_token')
+    const refresh_token = fragment.get('refresh_token')
+    if (
+      !link &&
+      access_token &&
+      refresh_token &&
+      ['invite', 'recovery'].includes(fragment.get('type') ?? '')
+    )
+      link = { access_token, refresh_token }
+  }
+  ready.value = Boolean(link)
 })
 function save() {
   return run(async () => {
@@ -28,10 +58,19 @@ function save() {
       throw new Error('The passwords must match.')
     const { auth } = await portalAuth()
     if (!verified) {
-      const { error } = await auth.verifyOtp({ token_hash: token, type })
-      if (error) throw new Error('This link is invalid or expired.')
+      if (!link) return
+      const result =
+        'code' in link
+          ? await auth.exchangeCodeForSession(link.code)
+          : 'token_hash' in link
+            ? await auth.verifyOtp(link)
+            : await auth.setSession(link)
+      if (result.error || !result.data.session)
+        throw new Error(
+          'This link could not be verified. Request a fresh reset email and open it in the same browser tab.',
+        )
       verified = true
-      token = ''
+      link = undefined
     }
     try {
       await portalRequest('/session')
@@ -75,7 +114,18 @@ function save() {
         /></label>
         <button class="erp-primary" :disabled="busy">Save password</button>
       </form>
-      <p v-else>Open the link in your invitation or password recovery email.</p>
+      <p v-else>
+        {{
+          linkError ||
+          'Open the link in your invitation or password recovery email.'
+        }}
+      </p>
+      <NuxtLink
+        v-if="!ready"
+        to="/portal/login"
+        class="mt-4 inline-block underline"
+        >Go to customer sign-in</NuxtLink
+      >
       <p v-if="feedback" class="mt-4" role="status">{{ feedback }}</p>
     </UiCard>
   </div>
