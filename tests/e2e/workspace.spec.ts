@@ -168,19 +168,45 @@ test('shows assigned work and keeps administration out of staff navigation', asy
   admin = true
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.reload()
+  const people = navigation.getByRole('button', {
+    name: 'People and organization',
+  })
+  const finance = navigation.getByRole('button', {
+    name: 'Finance and documents',
+  })
+  const controls = navigation.getByRole('button', {
+    name: 'Reports and controls',
+  })
+  await expect(
+    navigation.getByRole('button', { name: 'Daily work' }),
+  ).toHaveAttribute('aria-expanded', 'true')
+  await people.click()
+  await expect(
+    navigation.getByRole('button', { name: 'Daily work' }),
+  ).toHaveAttribute('aria-expanded', 'false')
   await expect(
     navigation
       .getByRole('region', { name: 'People and organization' })
       .getByRole('link', { name: 'Staff accounts' }),
   ).toBeVisible()
+  await finance.click()
+  await expect(people).toHaveAttribute('aria-expanded', 'false')
+  await expect(
+    navigation.getByRole('link', { name: 'Staff accounts' }),
+  ).toBeHidden()
   await expect(
     navigation
       .getByRole('region', { name: 'Finance and documents' })
       .getByRole('link', { name: 'Finance' }),
   ).toBeVisible()
+  await controls.focus()
+  await controls.press('Enter')
+  await expect(finance).toHaveAttribute('aria-expanded', 'false')
   await expect(
     navigation
       .getByRole('region', { name: 'Reports and controls' })
       .getByRole('link', { name: 'Roles and permissions' }),
   ).toBeVisible()
+  await controls.click()
+  await expect(controls).toHaveAttribute('aria-expanded', 'false')
 })

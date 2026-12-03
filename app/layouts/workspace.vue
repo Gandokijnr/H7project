@@ -181,6 +181,17 @@ const navigation = computed(() =>
     }))
     .filter((group) => group.links.length),
 )
+const openGroup = ref<string | null>(null)
+watch(
+  () =>
+    navigation.value.find((group) =>
+      group.links.some((link) => link.slug === route.params.section),
+    )?.label ?? navigation.value[0]?.label,
+  (label) => {
+    openGroup.value = label ?? null
+  },
+  { immediate: true },
+)
 const mobileLinks = computed(() =>
   [
     { slug: 'my-work', label: 'My work', visible: true },
@@ -257,22 +268,33 @@ async function signOut() {
         id="workspace-navigation"
         class="border-b border-line px-4 py-5 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-4rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0"
       >
-        <nav
-          aria-label="Workspace"
-          class="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-1"
-        >
+        <nav aria-label="Workspace" class="grid gap-2">
           <section
             v-for="(group, index) in navigation"
             :key="group.label"
             :aria-labelledby="'workspace-group-' + index"
           >
-            <h2
-              :id="'workspace-group-' + index"
-              class="border-b border-line px-3 pb-2 text-xs font-semibold text-muted"
-            >
-              {{ group.label }}
+            <h2 :id="'workspace-group-' + index" class="text-sm font-semibold">
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-2 rounded-lg border border-line px-3 py-3 text-left hover:bg-surface"
+                :aria-expanded="openGroup === group.label"
+                :aria-controls="'workspace-links-' + index"
+                @click="
+                  openGroup = openGroup === group.label ? null : group.label
+                "
+              >
+                {{ group.label }}
+                <span aria-hidden="true" class="text-muted">{{
+                  openGroup === group.label ? '−' : '+'
+                }}</span>
+              </button>
             </h2>
-            <ul class="mt-1 space-y-1">
+            <ul
+              :id="'workspace-links-' + index"
+              v-show="openGroup === group.label"
+              class="mt-1 space-y-1"
+            >
               <li v-for="link in group.links" :key="link.slug">
                 <NuxtLink
                   :to="'/workspace/' + link.slug"

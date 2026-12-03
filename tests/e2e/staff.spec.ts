@@ -134,6 +134,7 @@ test('invites staff and enforces permissions, workflow order and deactivation', 
   )
 
   await signIn(page, adminEmail, password)
+  await page.getByRole('button', { name: 'People and organization' }).click()
   await page.getByRole('link', { name: 'Staff accounts', exact: true }).click()
   await page.getByLabel('Full name').fill(`Invited staff ${suffix}`)
   await page.getByLabel('Work email').fill(inviteEmail)
