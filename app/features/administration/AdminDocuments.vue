@@ -44,6 +44,7 @@ const draft = reactive({
   offerId: '',
   allocationId: '',
   paymentId: '',
+  supersedesId: '',
 })
 const doc = computed(() =>
   documents.value.find((row) => row.id === selected.value),
@@ -96,6 +97,7 @@ function changeContext() {
   draft.offerId = ''
   draft.allocationId = ''
   draft.paymentId = ''
+  draft.supersedesId = ''
   payments.value = []
 }
 function changePurchase() {
@@ -119,6 +121,7 @@ function save() {
       offerId: draft.offerId || null,
       allocationId: draft.allocationId || null,
       paymentId: draft.paymentId || null,
+      supersedesId: draft.supersedesId || null,
     })
     selected.value = id ?? ''
     editing.value = false
@@ -184,6 +187,24 @@ function inspect(id: string) {
             type="date"
             required
         /></label>
+        <label v-if="kind === 'legal_agreement'">
+          Prior agreement
+          <select v-model="draft.supersedesId">
+            <option value="">New agreement</option>
+            <option
+              v-for="prior in documents.filter(
+                (row) =>
+                  row.kind === 'legal_agreement' &&
+                  ['issued', 'archived', 'rejected'].includes(row.status) &&
+                  !documents.some((next) => next.supersedes_id === row.id),
+              )"
+              :key="prior.id"
+              :value="prior.id"
+            >
+              {{ prior.reference }}
+            </option>
+          </select>
+        </label>
         <label v-if="kind === 'offer_letter'"
           >Approved Sales offer<select v-model="draft.offerId" required>
             <option value="">Select offer</option>
@@ -297,6 +318,19 @@ function inspect(id: string) {
           · Issued {{ new Date(doc.issued_at).toLocaleString() }}</template
         >
       </p>
+      <dl v-if="doc.body_sha256" class="mb-3 text-sm text-muted">
+        <template v-if="doc.supersedes_id">
+          <dt>Prior revision</dt>
+          <dd>
+            {{
+              documents.find((row) => row.id === doc?.supersedes_id)
+                ?.reference ?? 'Restricted revision'
+            }}
+          </dd>
+        </template>
+        <dt>Document text SHA-256</dt>
+        <dd class="break-all">{{ doc.body_sha256 }}</dd>
+      </dl>
       <pre
         class="rounded-lg bg-canvas p-4 font-sans text-sm break-words whitespace-pre-wrap"
         >{{ doc.body }}</pre>

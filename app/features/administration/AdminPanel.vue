@@ -46,6 +46,9 @@ const filtered = computed(() =>
   ),
 )
 const totals = {
+  legal_reviews: 'Pending legal reviews',
+  pending_approvals: 'Pending document approvals',
+  overdue_approvals: 'Overdue document approvals',
   documents: 'Pending document requests',
   kyc: 'Pending KYC verification',
   issued: 'Approved documents',

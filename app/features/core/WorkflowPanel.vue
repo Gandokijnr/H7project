@@ -3,6 +3,7 @@ import type {
   Definition,
   Department,
   History,
+  LegalReview,
   Member,
   Reference,
   Step,
@@ -34,24 +35,38 @@ const members = ref<Member[]>([])
 const references = ref<Reference[]>([])
 const steps = ref<Step[]>([])
 const history = ref<History[]>([])
+const legalReview = ref<LegalReview>()
 const selected = ref('')
 const selectedVersion = ref('')
 const item = computed(() =>
   workflows.value.find((workflow) => workflow.id === selected.value),
 )
+function newStep() {
+  return { name: '', approverId: '', parallelApproverId: '', deadlineHours: '' }
+}
 const editor = reactive({
   definitionId: '',
   name: '',
   departmentId: '',
-  steps: [{ name: '', approverId: '' }],
+  steps: [newStep()],
 })
 const draft = reactive({ versionId: '', title: '', referenceId: '' })
 const title = ref('')
+const comment = ref('')
+const reassignment = reactive({
+  replacedApproverId: '',
+  replacementApproverId: '',
+  comment: '',
+})
 const inbox = computed(() => props.section === 'approvals')
 const actions = computed(() => {
   const workflow = item.value
   const requester = workflow?.requested_by === session.context?.profile.id
-  const approver = workflow?.approver_id === session.context?.profile.id
+  const staffId = session.context?.profile.id
+  const approver =
+    staffId &&
+    (workflow?.approver_id === staffId ||
+      workflow?.pending_approver_ids?.includes(staffId))
   const available: { name: CommandName; label: string }[] = []
   if (!workflow) return available
   if (requester && can('workflows.submit')) {
@@ -111,19 +126,41 @@ function showVersion(id: string) {
 }
 function inspect(workflow: Workflow) {
   return run(async () => {
-    history.value = await list('history', workflow.id)
+    const [entries, review] = await Promise.all([
+      list('history', workflow.id),
+      workflow.status === 'pending_approval'
+        ? list('legal-review', workflow.id)
+        : Promise.resolve([]),
+    ])
+    history.value = entries
+    legalReview.value = review[0]
     selected.value = workflow.id
     title.value = workflow.title
+    comment.value = ''
+    Object.assign(reassignment, {
+      replacedApproverId: '',
+      replacementApproverId: '',
+      comment: '',
+    })
   })
 }
 async function refreshSelected() {
   await load()
+  legalReview.value = undefined
   if (item.value) history.value = await list('history', selected.value)
 }
 function publish() {
   return run(async () => {
     await command('workflow.publish', {
       ...editor,
+      steps: editor.steps.map((step) => ({
+        name: step.name,
+        approverId: step.approverId,
+        parallelApproverIds: step.parallelApproverId
+          ? [step.parallelApproverId]
+          : [],
+        deadlineHours: step.deadlineHours ? Number(step.deadlineHours) : null,
+      })),
       definitionId: editor.definitionId || null,
       departmentId: editor.departmentId || null,
       name: editor.definitionId
@@ -135,7 +172,7 @@ function publish() {
       definitionId: '',
       name: '',
       departmentId: '',
-      steps: [{ name: '', approverId: '' }],
+      steps: [newStep()],
     })
     await load()
   }, 'Workflow version published.')
@@ -158,9 +195,28 @@ function transition(action: CommandName) {
       id: workflow.id,
       revision: workflow.revision,
       title: title.value,
+      comment: comment.value.trim() || null,
     })
+    comment.value = ''
     await refreshSelected()
   }, 'Workflow updated.')
+}
+function reassign() {
+  const workflow = item.value
+  if (!workflow) return
+  return run(async () => {
+    await command('workflow.reassign', {
+      id: workflow.id,
+      revision: workflow.revision,
+      ...reassignment,
+    })
+    Object.assign(reassignment, {
+      replacedApproverId: '',
+      replacementApproverId: '',
+      comment: '',
+    })
+    await refreshSelected()
+  }, 'Approver reassigned.')
 }
 </script>
 
@@ -208,6 +264,23 @@ function transition(action: CommandName) {
           <label
             >Approver<MemberSelect v-model="step.approverId" :members="members"
           /></label>
+          <label>
+            Additional parallel approver
+            <MemberSelect
+              v-model="step.parallelApproverId"
+              :members="members"
+              optional
+            />
+          </label>
+          <label>
+            Deadline in hours
+            <input
+              v-model="step.deadlineHours"
+              type="number"
+              min="1"
+              max="8760"
+            />
+          </label>
           <button
             v-if="editor.steps.length > 1"
             type="button"
@@ -222,7 +295,7 @@ function transition(action: CommandName) {
             type="button"
             class="erp-button"
             :disabled="editor.steps.length >= 20"
-            @click="editor.steps.push({ name: '', approverId: '' })"
+            @click="editor.steps.push(newStep())"
           >
             Add step
           </button>
@@ -247,6 +320,9 @@ function transition(action: CommandName) {
           >
             <li v-for="step in steps" :key="step.position">
               {{ step.name }} · {{ memberName(members, step.approver_id) }}
+              <span v-for="id in step.parallel_approver_ids" :key="id">
+                · {{ memberName(members, id) }}
+              </span>
             </li>
           </ol>
         </li>
@@ -336,6 +412,9 @@ function transition(action: CommandName) {
           {{ memberName(members, item.approver_id) }}</template
         >
       </p>
+      <p v-if="item.approval_due_at" class="mb-4 text-sm">
+        Approval due {{ new Date(item.approval_due_at).toLocaleString() }}
+      </p>
       <form
         v-if="
           item.requested_by === session.context?.profile.id &&
@@ -348,6 +427,30 @@ function transition(action: CommandName) {
         <label>Title<input v-model="title" required maxlength="160" /></label>
         <button class="erp-button" :disabled="busy">Save correction</button>
       </form>
+      <section
+        v-if="legalReview"
+        class="mb-6 rounded-lg border border-line p-4"
+      >
+        <h3 class="font-semibold">
+          {{ legalReview.title }} · {{ legalReview.reference }}
+        </h3>
+        <pre class="mt-3 whitespace-pre-wrap break-words font-sans text-sm">{{
+          legalReview.body
+        }}</pre>
+      </section>
+      <label
+        v-if="
+          actions.some((action) =>
+            ['workflow.approve', 'workflow.reject', 'workflow.return'].includes(
+              action.name,
+            ),
+          )
+        "
+        class="erp-form mb-4"
+      >
+        Approval comment
+        <textarea v-model="comment" maxlength="4000" rows="2" />
+      </label>
       <div v-if="actions.length" class="mb-6 flex flex-wrap gap-2">
         <button
           v-for="action in actions"
@@ -360,12 +463,46 @@ function transition(action: CommandName) {
           {{ action.label }}
         </button>
       </div>
+      <form
+        v-if="item.status === 'pending_approval' && can('workflows.manage')"
+        class="erp-form mb-6"
+        @submit.prevent="reassign"
+      >
+        <label
+          >Pending approver
+          <select v-model="reassignment.replacedApproverId" required>
+            <option value="">Select pending approver</option>
+            <option
+              v-for="id in item.pending_approver_ids?.length
+                ? item.pending_approver_ids
+                : [item.approver_id]"
+              :key="id ?? ''"
+              :value="id"
+            >
+              {{ memberName(members, id) }}
+            </option>
+          </select>
+        </label>
+        <label
+          >Replacement approver
+          <MemberSelect
+            v-model="reassignment.replacementApproverId"
+            :members="members"
+          />
+        </label>
+        <label
+          >Reassignment reason
+          <textarea v-model="reassignment.comment" required maxlength="4000" />
+        </label>
+        <button class="erp-button" :disabled="busy">Reassign approver</button>
+      </form>
       <h3 class="font-semibold">History</h3>
       <ol class="mt-2 divide-y divide-line">
         <li v-for="entry in history" :key="entry.id" class="py-2 text-sm">
           {{ formatLabel(entry.action.split('.')[1] ?? entry.action) }} ·
           {{ formatLabel(entry.status) }} ·
           {{ memberName(members, entry.actor_id) }}
+          <p v-if="entry.comment">{{ entry.comment }}</p>
           <time class="block text-muted" :datetime="entry.created_at">{{
             new Date(entry.created_at).toLocaleString()
           }}</time>

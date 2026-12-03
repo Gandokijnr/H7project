@@ -51,6 +51,8 @@ export interface Step {
   position: number
   name: string
   approver_id: string
+  parallel_approver_ids?: string[]
+  deadline_hours?: number | null
 }
 export interface Workflow {
   id: string
@@ -61,6 +63,8 @@ export interface Workflow {
   requested_by: string
   approver_id: string | null
   current_step: number | null
+  pending_approver_ids?: string[]
+  approval_due_at?: string | null
   created_at: string
 }
 export interface History {
@@ -69,7 +73,15 @@ export interface History {
   status: string
   step: number | null
   actor_id: string
+  comment?: string | null
   created_at: string
+}
+export interface LegalReview {
+  id: string
+  reference: string
+  title: string
+  body: string
+  body_sha256: string
 }
 export interface Task {
   id: string
@@ -136,6 +148,7 @@ export interface CoreResources {
   workflows: Workflow
   history: History
   approvals: Workflow
+  'legal-review': LegalReview
   tasks: Task
   comments: Comment
   notifications: Notice

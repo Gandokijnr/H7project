@@ -68,6 +68,8 @@ export interface AdminDocument {
   title: string
   reference: string
   body: string
+  body_sha256?: string
+  supersedes_id?: string | null
   document_date: string
   version_id: string
   status: 'draft' | 'submitted' | 'issued' | 'rejected' | 'archived'
@@ -120,6 +122,9 @@ export interface AdminResources {
   }
 }
 export interface AdminDashboard {
+  legal_reviews: number
+  pending_approvals: number
+  overdue_approvals: number
   documents: number
   kyc: number
   issued: number

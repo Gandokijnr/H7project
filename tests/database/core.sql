@@ -35,6 +35,8 @@ declare
   version_id_value uuid;
   workflow_id_value uuid;
   rejected_id uuid;
+  parallel_id uuid;
+  parallel_definition uuid;
   task_id_value uuid;
   notification_id_value uuid;
 begin
@@ -150,6 +152,42 @@ begin
   assert (select status from public.workflow_instances where id=rejected_id)='rejected';
   perform public.erp_execute('workflow.complete',jsonb_build_object('id',rejected_id,'revision',3));
   assert (select status from public.workflow_instances where id=rejected_id)='completed';
+
+  perform public.erp_execute('role.assign',jsonb_build_object('roleId',approval_role,'staffId',outsider,'scope','assigned'));
+  version_id_value:=public.erp_execute('workflow.publish',jsonb_build_object('name','Parallel verification',
+    'departmentId',finance,'steps',jsonb_build_array(
+      jsonb_build_object('name','Dual approval','approverId',approver,'parallelApproverIds',jsonb_build_array(other),'deadlineHours',4),
+      jsonb_build_object('name','Final review','approverId',other))));
+  parallel_id:=public.erp_execute('workflow.create',jsonb_build_object('versionId',version_id_value,'title','Parallel instance'));
+  perform public.erp_execute('workflow.submit',jsonb_build_object('id',parallel_id,'revision',0));
+  perform public.erp_execute('workflow.start',jsonb_build_object('id',parallel_id,'revision',1));
+  assert (select approval_due_at>now() and cardinality(pending_approver_ids)=2 from public.workflow_instances where id=parallel_id);
+  select definition_id into parallel_definition from public.workflow_versions where id=version_id_value;
+  perform public.erp_execute('workflow.publish',jsonb_build_object('definitionId',parallel_definition,
+    'steps',jsonb_build_array(jsonb_build_object('name','Future review','approverId',outsider))));
+  assert (select version_id=version_id_value and cardinality(pending_approver_ids)=2 from public.workflow_instances where id=parallel_id);
+  perform set_config('request.jwt.claims',other_claims,true);
+  assert exists(select 1 from public.erp_approval_inbox() where id=parallel_id);
+  perform public.erp_execute('workflow.approve',jsonb_build_object('id',parallel_id,'revision',2,'comment','Independent first vote'));
+  assert not exists(select 1 from public.erp_approval_inbox() where id=parallel_id);
+  perform set_config('request.jwt.claims',admin_claims,true);
+  assert (select current_step=1 and status='pending_approval' from public.workflow_instances where id=parallel_id);
+  perform public.erp_execute('workflow.reassign',jsonb_build_object('id',parallel_id,'revision',3,
+    'replacedApproverId',approver,'replacementApproverId',outsider,'comment','Approved reassignment'));
+  perform set_config('request.jwt.claims',approver_claims,true);
+  assert not public.erp_authorize('workflow.approve',jsonb_build_object('id',parallel_id));
+  perform set_config('request.jwt.claims',outsider_claims,true);
+  begin
+    perform public.erp_execute('workflow.approve',jsonb_build_object('id',parallel_id,'revision',3));
+    raise exception 'Stale parallel decision was accepted';
+  exception when check_violation then null;
+  end;
+  perform public.erp_execute('workflow.approve',jsonb_build_object('id',parallel_id,'revision',4));
+  perform set_config('request.jwt.claims',other_claims,true);
+  perform public.erp_execute('workflow.approve',jsonb_build_object('id',parallel_id,'revision',5));
+  perform set_config('request.jwt.claims',admin_claims,true);
+  assert (select status='approved' from public.workflow_instances where id=parallel_id);
+  assert exists(select 1 from public.workflow_history where instance_id=parallel_id and comment='Independent first vote');
 
   task_id_value := public.erp_execute('task.create',jsonb_build_object('title','Verification task','assigneeId',approver,
     'priority','high','dueOn','2026-12-20','referenceId',reference_id_value));

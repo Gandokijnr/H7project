@@ -81,17 +81,12 @@ const resources = {
   },
   steps: {
     table: 'workflow_steps',
-    columns: 'version_id,position,name,approver_id',
+    columns:
+      'version_id,position,name,approver_id,parallel_approver_ids,deadline_hours',
     order: 'position',
     parent: 'version_id',
   },
   workflows: {
-    table: 'workflow_instances',
-    columns: '*',
-    order: 'created_at',
-    newest: true,
-  },
-  approvals: {
     table: 'workflow_instances',
     columns: '*',
     order: 'created_at',
@@ -130,7 +125,10 @@ const resources = {
     global: ['settings.view', 'settings.manage'],
   },
 } satisfies Record<
-  Exclude<keyof CoreResources, 'directory' | 'references'>,
+  Exclude<
+    keyof CoreResources,
+    'directory' | 'references' | 'approvals' | 'legal-review'
+  >,
   {
     table: string
     columns: string
@@ -156,6 +154,16 @@ export async function listResource(
       resource === 'directory' ? 'erp_directory' : 'erp_references'
     return databaseResult(await supabase.rpc(procedure).range(from, to))
   }
+  if (resource === 'approvals')
+    return databaseResult(
+      await supabase.rpc('erp_approval_inbox').range(from, to),
+    )
+  if (resource === 'legal-review') {
+    if (!parent) throw new ApiError('INVALID_INPUT')
+    return databaseResult(
+      await supabase.rpc('erp_legal_review', { workflow_key: parent }),
+    )
+  }
   if (!Object.hasOwn(resources, resource)) throw new ApiError('NOT_FOUND')
   const config: (typeof resources)[keyof typeof resources] =
     resources[resource as keyof typeof resources]
@@ -178,10 +186,6 @@ export async function listResource(
     if (!parent) throw new ApiError('INVALID_INPUT')
     query = query.eq(config.parent, parent)
   }
-  if (resource === 'approvals')
-    query = query
-      .eq('status', 'pending_approval')
-      .eq('approver_id', context.profile.id)
   query = query.order(config.order, {
     ascending: !('newest' in config && config.newest),
   })

@@ -7,6 +7,9 @@ const name = z.string().trim().min(1).max(120)
 const title = z.string().trim().min(1).max(160)
 const revision = z.number().int().min(0).max(2147483646)
 const transition = z.object({ id, revision })
+const decision = transition.extend({
+  comment: z.string().trim().min(1).max(4000).nullish(),
+})
 export const priorities = ['low', 'normal', 'high', 'urgent'] as const
 export const taskStates = [
   'open',
@@ -65,7 +68,14 @@ export const commandSchemas = {
     name,
     departmentId: optionalId,
     steps: z
-      .array(z.object({ name, approverId: id }))
+      .array(
+        z.object({
+          name,
+          approverId: id,
+          parallelApproverIds: z.array(id).max(9).optional(),
+          deadlineHours: z.number().int().min(1).max(8760).nullish(),
+        }),
+      )
       .min(1)
       .max(20),
   }),
@@ -77,9 +87,14 @@ export const commandSchemas = {
   'workflow.edit': transition.extend({ title }),
   'workflow.submit': transition,
   'workflow.start': transition,
-  'workflow.approve': transition,
-  'workflow.reject': transition,
-  'workflow.return': transition,
+  'workflow.approve': decision,
+  'workflow.reject': decision,
+  'workflow.return': decision,
+  'workflow.reassign': transition.extend({
+    replacedApproverId: id,
+    replacementApproverId: id,
+    comment: z.string().trim().min(1).max(4000),
+  }),
   'workflow.complete': transition,
   'task.create': taskDetails.extend({
     referenceId: optionalId,

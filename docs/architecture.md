@@ -47,3 +47,7 @@ Invoices and receipts carry immutable party and amount snapshots. Nitro renders 
 The Administration workspace reads customer and lead information from Sales, property status from Inventory, and purchase balances and documents from Finance. Each source retains its own access checks. KYC evidence uses the existing private Storage bucket with customer-scoped policies that are separate from general portfolio visibility.
 
 Document drafts render the current approved template version with values from the owning records and a reserved sequence number. The stored body and reference remain fixed during review and after issue. The common PDF renderer uses the issued snapshot. Document issuance and allocation approval use the existing workflow engine. Allocation rechecks the locked purchase and project before invoking the inventory allocation transition.
+
+## Advanced workflows and legal revisions
+
+Workflow instances still pin a published version. A step may require all its named approvers in parallel. The existing row lock and revision check serialize each recorded decision. Pending approvers use the existing inbox and notifications. Legal agreements use the Administration template and approval path. Each revision is a separate document with its own reference and a link to the prior version.

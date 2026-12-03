@@ -24,6 +24,7 @@ declare
  approval uuid; offer_key uuid; template_key uuid; template_version uuid; document_key uuid; purchase_key uuid;
  payment_key uuid; payment_method uuid; allocation_key uuid; kyc_type uuid; old_file uuid; new_file uuid;
  receipt_key uuid; handover_key uuid; role_key uuid; upload jsonb; template_payload jsonb; original_body text;
+ agreement_key uuid; revision_key uuid;
 begin
  perform set_config('request.jwt.claims',owner_claims,true);
  select id into project_key from public.projects where reference='CAPE';
@@ -194,6 +195,30 @@ begin
  perform public.admin_execute('document.archive',jsonb_build_object('id',document_key,'reason','MVP archive verification'));
  assert (select body from public.admin_documents where id=document_key)=original_body;
  assert exists(select 1 from public.admin_history(customer_key) where action='admin.allocation_allocated');
+ template_version:=(public.admin_execute('template.publish',template_payload||jsonb_build_object(
+   'name','Legal verification template','kind','legal_agreement','prefix','LAW'))->>'id')::uuid;
+ select template_id into template_key from public.admin_template_versions where id=template_version;
+ agreement_key:=(public.admin_execute('document.draft',jsonb_build_object('customerId',customer_key,'versionId',template_version,
+   'purchaseId',purchase_key,'documentDate',clock_date))->>'id')::uuid;
+ perform public.admin_execute('document.submit',jsonb_build_object('id',agreement_key));
+ select workflow_id into approval from public.admin_documents where id=agreement_key;
+ perform set_config('request.jwt.claims',viewer_claims,true);
+ assert not exists(select 1 from public.erp_legal_review(approval));
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ assert exists(select 1 from public.erp_legal_review(approval) where id=agreement_key);
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ assert not exists(select 1 from public.erp_legal_review(approval));
+ perform set_config('request.jwt.claims',owner_claims,true);
+ perform public.admin_execute('document.issue',jsonb_build_object('id',agreement_key));
+ template_version:=(public.admin_execute('template.publish',template_payload||jsonb_build_object(
+   'id',template_key,'prefix','LAW','body','Revised verification fixture {{customer_name}}'))->>'id')::uuid;
+ revision_key:=(public.admin_execute('document.draft',jsonb_build_object('customerId',customer_key,'versionId',template_version,
+   'purchaseId',purchase_key,'supersedesId',agreement_key,'documentDate',clock_date))->>'id')::uuid;
+ assert (select supersedes_id=agreement_key and status='draft' from public.admin_document_details where id=revision_key);
+ assert (select body_sha256=encode(sha256(convert_to(body,'UTF8')),'hex') and status='issued'
+   from public.admin_document_details where id=agreement_key);
+ assert (select body_sha256 from public.admin_documents where id=agreement_key)
+   <> (select body_sha256 from public.admin_documents where id=revision_key);
 end;
 $$;
 rollback;

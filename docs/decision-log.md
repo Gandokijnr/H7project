@@ -43,3 +43,8 @@
 - Use one transaction-safe counter per prefix and rendered year segment. Include the year segment in the unique reference when configured.
 - Enforce KYC file scope independently of general portfolio access and preserve every uploaded replacement and review.
 - Require configured project allocation rules rather than assuming a payment threshold. Reuse the existing inventory allocation record and enforce present eligibility on completion.
+
+## Phase 6 increments
+
+- Use all-required approval within a parallel step. Keep the existing workflow row lock and optimistic revision so two decisions cannot advance the same revision.
+- Represent a legal revision as a new workflow-reviewed document linked to its predecessor. Digest stored text for comparison metadata and retain issued versions.

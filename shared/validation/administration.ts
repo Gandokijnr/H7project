@@ -17,6 +17,7 @@ export const documentKinds = [
   'application_form',
   'allocation_letter',
   'payment_acknowledgment',
+  'legal_agreement',
   'other',
 ] as const
 export const templateFields = [
@@ -95,6 +96,7 @@ export const adminCommands = {
     offerId: optionalId,
     allocationId: optionalId,
     paymentId: optionalId,
+    supersedesId: optionalId,
   }),
   'document.submit': target,
   'document.issue': target,

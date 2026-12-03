@@ -96,6 +96,16 @@ test('manages a portfolio project, property types and visible availability', asy
         data = { id: typeId }
         break
       case '/api/v1/inventory/commands/project.save':
+        if (project) {
+          expect(route.request().postDataJSON()).toMatchObject({
+            id: projectId,
+            name: 'Updated Development',
+            reference: 'TEST-PROJECT',
+          })
+          project.name = 'Updated Development'
+          data = { id: projectId }
+          break
+        }
         expect(route.request().postDataJSON()).toMatchObject({
           name: 'Test Development',
           reference: 'TEST-PROJECT',
@@ -157,6 +167,17 @@ test('manages a portfolio project, property types and visible availability', asy
   await page.getByRole('button', { name: 'Save project' }).click()
   await expect(
     page.getByRole('heading', { name: 'Test Development' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Back to portfolio' }).click()
+  await page
+    .getByRole('button', { name: 'Edit project Test Development' })
+    .click()
+  await expect(page.getByLabel('Project name')).toBeFocused()
+  await expect(page.getByLabel('Project name')).toHaveValue('Test Development')
+  await page.getByLabel('Project name').fill('Updated Development')
+  await page.getByRole('button', { name: 'Save project' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Updated Development' }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Create unit' }).click()
   await page.getByLabel('Unique reference').fill('U-1')

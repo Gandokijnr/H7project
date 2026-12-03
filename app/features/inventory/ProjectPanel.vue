@@ -43,6 +43,7 @@ const projectId = ref('')
 const statusFilter = ref('')
 const textFilter = ref('')
 const edit = ref<Editor>()
+const projectNameInput = ref<HTMLInputElement | null>(null)
 const confirmArchive = ref(false)
 const project = computed(() =>
   projects.value.find((item) => item.id === projectId.value),
@@ -109,8 +110,12 @@ function close() {
   edit.value = undefined
   confirmArchive.value = false
 }
-function startEdit(item?: Project) {
-  if (item?.status === 'archived') return
+function canEditProject(item: Project) {
+  return item.status !== 'archived' && can('projects.edit', 'projects.manage')
+}
+async function startEdit(item?: Project) {
+  if (busy.value || (item && !canEditProject(item))) return
+  confirmArchive.value = false
   edit.value = {
     id: item?.id ?? null,
     name: item?.name ?? '',
@@ -123,6 +128,8 @@ function startEdit(item?: Project) {
     status: item?.status ?? 'active',
     confirmed: item?.confirmed ?? false,
   }
+  await nextTick()
+  projectNameInput.value?.focus()
 }
 function save() {
   const item = edit.value
@@ -233,6 +240,16 @@ function inventoryChanged() {
               </dd>
             </div>
           </dl>
+          <button
+            v-if="canEditProject(item)"
+            class="erp-button mt-4"
+            type="button"
+            :aria-label="'Edit project ' + item.name"
+            :disabled="busy"
+            @click="startEdit(item)"
+          >
+            Edit
+          </button>
         </article>
       </div>
     </div>
@@ -261,12 +278,10 @@ function inventoryChanged() {
             >Pending company confirmation</UiBadge
           >
           <button
-            v-if="
-              project.status !== 'archived' &&
-              can('projects.edit', 'projects.manage')
-            "
+            v-if="canEditProject(project)"
             class="erp-button"
             type="button"
+            :disabled="busy"
             @click="startEdit(project)"
           >
             Edit project
@@ -375,7 +390,11 @@ function inventoryChanged() {
       </h2>
       <form class="erp-form sm:grid-cols-2" @submit.prevent="save">
         <label
-          >Project name<input v-model="edit.name" required maxlength="160"
+          >Project name<input
+            ref="projectNameInput"
+            v-model="edit.name"
+            required
+            maxlength="160"
         /></label>
         <label
           >Unique reference<input

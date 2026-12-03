@@ -39,6 +39,12 @@ begin
   type_key := (public.inventory_execute('type.save','{"name":"Verification type","active":true}')->>'id')::uuid;
   project_payload := project_payload || jsonb_build_object('managerId',admin);
   project_key := (public.inventory_execute('project.save',project_payload)->>'id')::uuid;
+  assert public.inventory_authorize('project.save',jsonb_build_object('id',project_key));
+  assert (public.inventory_execute('project.save',project_payload ||
+    jsonb_build_object('id',project_key,'name','Updated verification project'))->>'id')::uuid=project_key;
+  assert (select name from public.projects where id=project_key)='Updated verification project';
+  assert exists(select 1 from public.inventory_activity(project_key,null)
+    where action='project.edit' and updated_values->>'name'='Updated verification project');
   child_key := (public.inventory_execute('project.save',project_payload || jsonb_build_object(
     'reference','TEST-CHILD','name','Child inventory project','parentId',project_key))->>'id')::uuid;
   begin

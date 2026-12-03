@@ -44,3 +44,9 @@
 - An approved Sales offer supplies quoted terms before a purchase exists. Issuing its approved letter moves a qualified lead to Offer Letter. A later Finance-verified Payment stage is retained. Legacy offers with missing quote fields cannot populate those placeholders unless the corresponding authorized purchase exists.
 - A project must have an explicit allocation rule. Eligibility uses net verified Finance payments and currently verified KYC when required. A pending request keeps its rule snapshot and is rechecked at finalization. An approved request that loses eligibility can be rejected with a reason. A reserved unit needs separate inventory resolution because existing reservations lack a customer link.
 - Allocation writes the existing active inventory allocation and updates the stock status. Contracted units use the Administration allocation path. Administrative handover tracks planning and record status. Construction handover remains in Phase 8.
+
+## Advanced workflow and legal rules
+
+- Parallel approval requires every pending approver at a step before the next step starts. A rejection or return closes the current approval round. Requesters cannot approve their own submissions.
+- A reassignment requires a reason, an eligible replacement, and the current workflow revision. It leaves the step deadline intact.
+- Legal agreements use Hall 7 supplied templates and configured review workflows. Revisions keep the customer, project, unit, and purchase context and preserve earlier versions.

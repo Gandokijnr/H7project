@@ -54,3 +54,7 @@ Project and unit selectors use their existing project and inventory read grants.
 - `admin.kyc` authorizes private evidence access and uploads. `admin.kyc_review` also authorizes independent review. A general portfolio viewer has no KYC file access.
 - `admin.documents` drafts and submits authored documents. `admin.issue` issues approved documents, records workflow rejection or return, and archives issued records. Draft and PDF access are scoped separately. Only issued or archived documents can be downloaded as PDFs.
 - `admin.allocate` requests and resolves allocations. Requesters also need Finance read access and the existing workflow grants when required. `admin.handover` updates administrative handover records.
+
+## Advanced workflow and legal access
+
+Pending parallel approvers use the same workflow permissions and scope as sequential approvers. A scoped workflow manager can reassign a pending decision to an eligible staff member. Agreement drafts, issuance, and revisions use the existing Administration document permissions. Use a separate review step for Legal and assign approved reviewers before publishing an agreement template.

@@ -73,7 +73,7 @@ Security checks covered unauthorized stage changes and allocation, early documen
 
 The build, lint, type checking, 17 unit tests, and 12 browser tests passed. The browser test requiring a live Supabase stack and test mailboxes was skipped. Browser fixtures and embedded PostgreSQL verify different layers of the MVP. Hosted Auth, Storage, email delivery, and stakeholder sign-off remain pending.
 
-The [staging runbook](staging.md), environment template, and read-only smoke command are ready. A dedicated staging Supabase project and HTTPS app deployment are still needed, along with company-approved templates, allocation rules, and test mailboxes. Phase 6 has not started.
+The [staging runbook](staging.md), environment template, and read-only smoke command are ready. A dedicated staging Supabase project and HTTPS app deployment are still needed, along with company-approved templates, allocation rules, and test mailboxes.
 
 ## Phase 6 preflight
 
@@ -81,3 +81,10 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - The invitation fix exposes actionable email delivery errors. A verified sending domain and a successful hosted test invitation are still needed to close the reported delivery issue.
 - Replayed all 21 migrations and passed all seven PostgreSQL suites, including the Sales, Finance, and Administration handoffs. The hosted readiness endpoint responded successfully.
 - The existing versioned workflow engine and Administration document engine are the integration points for Phase 6. Company-approved authority rules, agreement templates, and Legal's signature requirements remain configuration and acceptance inputs.
+
+## Phase 6 implementation in progress
+
+- Advanced the shared approval engine with all-required parallel reviewers, per-step deadlines, decision comments, and audited reassignment. Existing workflows retain their published versions.
+- Added legal agreement templates, revision links, stored content digests, and pending legal review and overdue approval counts in Administration.
+- Database regression cases cover parallel votes, stale revisions, reassignment, comments, legal revision links, hash verification, and the existing Sales, Finance, and Administration handoffs.
+- Outstanding work includes Delegation of Authority matching and financial thresholds, temporary delegation, escalation, document expiry and additional access classification, and signing with evidence tied to the exact issued artifact. A text digest alone cannot serve as signing evidence.

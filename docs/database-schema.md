@@ -62,6 +62,11 @@ Apply `20261202150000_administration.sql`, `20261202160000_administration_comman
 
 Apply the first-admin migrations through `20261203010000_restrict_first_admin_signup.sql`. Public claims require the email in `erp_private.first_admin_email` to match the confirmed Auth email. The claim is serialized with staff invitation operations and records a permanent completion marker.
 
+## Phase 6 increments
+
+- Workflow steps store additional approvers and an optional deadline in hours. Instances store the current pending approvers and calculated due date. History stores optional decision and reassignment comments.
+- Administration documents store a SHA-256 digest of the UTF-8 body and, for legal revisions, an optional unique predecessor reference. The document digest covers the stored text. An electronic signature will require separate evidence for the exact signed artifact.
+
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
 - `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.
