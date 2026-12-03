@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:staging": "node tests/staging-smoke.mjs",
     "db:start": "supabase start",
     "db:reset": "supabase db reset"
   },

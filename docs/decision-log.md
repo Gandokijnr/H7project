@@ -35,3 +35,11 @@
 - Allocate net verified collections by due date and show overpayments as credit. Retain the original payment and each approved adjustment.
 - Generate numbered documents from immutable approved data and require a reason for voiding or reissuing.
 - Use separate purchase and transaction date dimensions for dashboard filters.
+
+## Phase 5
+
+- Extend the owning customer record for address and capture quoted offer terms on the Sales offer. Reuse source records throughout the portfolio.
+- Publish company-supplied plain-text templates with an explicit placeholder list, numbering format, workflow version, and signatory. Freeze content before approval and issue the same version.
+- Use one transaction-safe counter per prefix and rendered year segment. Include the year segment in the unique reference when configured.
+- Enforce KYC file scope independently of general portfolio access and preserve every uploaded replacement and review.
+- Require configured project allocation rules rather than assuming a payment threshold. Reuse the existing inventory allocation record and enforce present eligibility on completion.

@@ -46,3 +46,11 @@ Project and unit selectors use their existing project and inventory read grants.
 - `finance.record` authorizes recording transactions, evidence uploads, and submitting one's recorded payments. Requesters also require workflow create and submit grants.
 - `finance.verify` authorizes finalizing the workflow result. The recorder cannot finalize their own transaction, and existing workflow grants and explicit approver assignment still govern approval.
 - Sales and Administration need explicit Finance grants for Finance operations. Direct client writes to financial records are denied.
+
+## Phase 5
+
+- `admin.view` opens authorized client portfolios, issued documents, and allocation records. Sales and Finance sections follow their own grants. Global, department, project, and assigned scopes use the existing role engine.
+- `admin.manage` edits the source customer address, publishes approved template versions, and configures KYC requirements. Project-scoped managers may configure their project's allocation rule.
+- `admin.kyc` authorizes private evidence access and uploads. `admin.kyc_review` also authorizes independent review. A general portfolio viewer has no KYC file access.
+- `admin.documents` drafts and submits authored documents. `admin.issue` issues approved documents, records workflow rejection or return, and archives issued records. Draft and PDF access are scoped separately. Only issued or archived documents can be downloaded as PDFs.
+- `admin.allocate` requests and resolves allocations. Requesters also need Finance read access and the existing workflow grants when required. `admin.handover` updates administrative handover records.

@@ -53,3 +53,14 @@ Apply `20261202110000_finance.sql`, `20261202120000_finance_commands.sql`, `2026
 | `finance_balances` and related views | Exact verified totals, overdue balances, credits, completion, and schedule and invoice positions.                                                                                                       |
 
 Amounts are stored as `numeric(16,2)` and serialized as decimal strings. The dashboard aggregates signed verified transactions by payment date and projects and calculates current balances for contracts in the selected purchase-date cohort.
+
+## Phase 5
+
+Apply `20261202150000_administration.sql`, `20261202160000_administration_commands.sql`, and `20261202170000_administration_integration.sql` in filename order.
+
+- `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
+- `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
+- `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.
+- `admin_documents` preserves the source version, linked records, rendered body, immutable reference, author, issue details, approval and archive status.
+- `admin_allocation_rules` stores explicit per-project thresholds, KYC requirements, and an optional approval workflow. `admin_allocations` references the existing Finance purchase and Stock allocation. `admin_handovers` records administrative status.
+- `erp_mvp_ready()` confirms availability of the MVP schema through Supabase. The app readiness endpoint uses it from Phase 5.

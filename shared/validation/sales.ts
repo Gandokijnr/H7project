@@ -83,7 +83,14 @@ export const salesCommands = {
     reason: note.nullish(),
   }),
   'lead.merge': z.object({ id, sourceId: id, reason: note }),
-  'lead.offer': z.object({ id, unitId: id }),
+  'lead.offer': z
+    .object({
+      id,
+      unitId: id,
+      quotedPrice: money,
+      quotedTerms: z.string().trim().min(1).max(2000).nullish(),
+    })
+    .refine((row) => Boolean(row.quotedPrice) === Boolean(row.quotedTerms)),
   'lead.convert': z.object({ id }),
   'customer.link': z.object({ id, unitId: id }),
   'inspection.book': z.object({ id, scheduledAt: time }),

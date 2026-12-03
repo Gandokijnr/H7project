@@ -41,8 +41,10 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y postgresql-client
           fi
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/bootstrap.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/core.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/inventory.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/sales.sql
           PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/finance.sql
+          PGDATABASE="$HALL7_E2E_DB_URL" psql -v ON_ERROR_STOP=1 -f tests/database/administration.sql
           npm run test:e2e

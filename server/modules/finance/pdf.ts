@@ -7,6 +7,8 @@ export interface FinanceDocument {
   metadata: readonly (readonly [string, string])[]
   items: readonly (readonly [string, string])[]
   total: string
+  body?: string
+  issuedAt?: string
 }
 
 const black = rgb(0.08, 0.17, 0.15)
@@ -127,10 +129,30 @@ export async function renderFinancePdf(
     })
     y -= 12
   }
-  room(38)
-  draw('Total', left, y - 8, 14)
-  draw(data.total, left + width - measure(data.total, 14), y - 8, 14)
+  if (data.body !== undefined) {
+    for (const paragraph of data.body.split(/\r?\n/)) {
+      const lines = wrapped(paragraph, 11, width)
+      if (!lines.length) {
+        room(17)
+        y -= 17
+      }
+      for (const line of lines) {
+        room(17)
+        draw(line, left, y, 11)
+        y -= 17
+      }
+    }
+  } else {
+    room(38)
+    draw('Total', left, y - 8, 14)
+    draw(data.total, left + width - measure(data.total, 14), y - 8, 14)
+  }
   pdf.setTitle(data.title + ' ' + data.number)
   pdf.setCreator('Hall 7 ERP')
+  if (data.issuedAt) {
+    const issued = new Date(data.issuedAt)
+    pdf.setCreationDate(issued)
+    pdf.setModificationDate(issued)
+  }
   return pdf.save()
 }

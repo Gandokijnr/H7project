@@ -41,3 +41,9 @@ Lead references integrate the CRM with existing workflows, tasks, audit events, 
 The `/api/v1/finance` routes use the existing staff identity, API envelope, workflow engine, audit trail, and private Storage. Contract approvals and payment approvals attach to a purchase reference. Authorized commands lock the purchase while settling payments, writing audit events, issuing receipts, and updating Sales. RLS-scoped PostgreSQL views supply authoritative balances and schedule allocations.
 
 Invoices and receipts carry immutable party and amount snapshots. Nitro renders PDFs using those records and bundled fonts. Evidence is uploaded through the existing private bucket and finalized only after Storage reports the matching object. Customer and unit profiles show the same Finance balance view where the caller has access.
+
+## Administration and document automation
+
+The Administration workspace reads customer and lead information from Sales, property status from Inventory, and purchase balances and documents from Finance. Each source retains its own access checks. KYC evidence uses the existing private Storage bucket with customer-scoped policies that are separate from general portfolio visibility.
+
+Document drafts render the current approved template version with values from the owning records and a reserved sequence number. The stored body and reference remain fixed during review and after issue. The common PDF renderer uses the issued snapshot. Document issuance and allocation approval use the existing workflow engine. Allocation rechecks the locked purchase and project before invoking the inventory allocation transition.

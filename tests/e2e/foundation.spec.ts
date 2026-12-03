@@ -14,6 +14,18 @@ test('renders the foundation and reflects database readiness', async ({
   ).toBeVisible()
 })
 
+test('renders the first-administrator setup page', async ({ page }) => {
+  await page.goto('/hall7_ipass')
+  await expect(
+    page.getByRole('heading', { name: 'Set up the first administrator' }),
+  ).toBeVisible()
+  await expect(
+    page.getByText(
+      'First-administrator setup is not configured for this deployment.',
+    ),
+  ).toBeVisible()
+})
+
 test('serves liveness with a correlation ID and no cache', async ({
   request,
 }) => {

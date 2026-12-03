@@ -36,3 +36,11 @@
 - An approved adjustment that can no longer be applied against the original payment must be rejected at finalization. The attempted adjustment and its approval remain in history.
 - Receipt reissue creates a new numbered revision with a reason and is unavailable after a verified adjustment to the original. Due reminders appear at 09:00 Lagos time on the obligation date and are suppressed when covered. Receipt notifications are visible to the recorder.
 - Purchase and payment activity retain references to existing property and customer records. Unit stock and handover remain managed by the inventory lifecycle.
+
+## Administration and document automation
+
+- KYC replacements retain previous evidence and decisions. Only the current uploaded version can be reviewed. The uploader cannot review their own file. A rejection needs a reason.
+- Administrators supply and publish approved text. Drafts use the latest published version at creation, fail when a referenced placeholder has no value, and reserve their reference before review. The draft document date is printed as supplied. The actual issue timestamp is recorded when authorized staff issue the approved version. Archived copies remain readable by authorized staff.
+- An approved Sales offer supplies quoted terms before a purchase exists. Issuing its approved letter moves a qualified lead to Offer Letter. A later Finance-verified Payment stage is retained. Legacy offers with missing quote fields cannot populate those placeholders unless the corresponding authorized purchase exists.
+- A project must have an explicit allocation rule. Eligibility uses net verified Finance payments and currently verified KYC when required. A pending request keeps its rule snapshot and is rechecked at finalization. An approved request that loses eligibility can be rejected with a reason. A reserved unit needs separate inventory resolution because existing reservations lack a customer link.
+- Allocation writes the existing active inventory allocation and updates the stock status. Contracted units use the Administration allocation path. Administrative handover tracks planning and record status. Construction handover remains in Phase 8.

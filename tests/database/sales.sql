@@ -114,8 +114,12 @@ begin
  end;
  perform set_config('request.jwt.claims',rep_claims,true);
  perform public.erp_execute('workflow.approve',jsonb_build_object('id',workflow_key,'revision',2));
- perform public.sales_execute('lead.stage',jsonb_build_object('id',lead_key,'stage','offer_letter'));
- assert (select stage from public.sales_leads where id=lead_key)='offer_letter';
+ begin
+   perform public.sales_execute('lead.stage',jsonb_build_object('id',lead_key,'stage','offer_letter'));
+   raise exception 'Offer stage advanced without an issued letter';
+ exception when check_violation then null;
+ end;
+ assert (select stage from public.sales_leads where id=lead_key)='qualified';
 end;
 $$;
 rollback;

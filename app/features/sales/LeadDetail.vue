@@ -51,6 +51,8 @@ const info = reactive({
   returnStage: 'contacted',
   sourceId: '',
   unitId: props.lead.unit_id ?? '',
+  quotedPrice: '',
+  quotedTerms: '',
 })
 const booking = computed(() =>
   inspections.value.find((i) => i.status === 'booked'),
@@ -418,8 +420,14 @@ function selectBooking() {
       <h2 class="erp-heading">Offers and customer conversion</h2>
       <form
         v-if="writable && lead.stage === 'qualified' && units.length"
-        class="erp-form mb-4 sm:grid-cols-[1fr_auto]"
-        @submit.prevent="command('lead.offer', { unitId: info.unitId })"
+        class="erp-form mb-4 sm:grid-cols-2"
+        @submit.prevent="
+          command('lead.offer', {
+            unitId: info.unitId,
+            quotedPrice: info.quotedPrice,
+            quotedTerms: info.quotedTerms,
+          })
+        "
       >
         <label
           >Offer property unit<select v-model="info.unitId" required>
@@ -435,6 +443,21 @@ function selectBooking() {
             </option>
           </select></label
         >
+        <label
+          >Quoted price (NGN)<input
+            v-model="info.quotedPrice"
+            required
+            inputmode="decimal"
+            maxlength="17"
+        /></label>
+        <label class="sm:col-span-2"
+          >Quoted payment terms<textarea
+            v-model="info.quotedTerms"
+            required
+            maxlength="2000"
+            rows="2"
+          />
+        </label>
         <button class="erp-primary self-end" :disabled="busy">
           Request offer approval
         </button>
@@ -450,23 +473,17 @@ function selectBooking() {
         </li>
       </ul>
       <div class="flex flex-wrap items-center gap-3">
-        <button
+        <NuxtLink
           v-if="
-            writable &&
-            lead.stage === 'qualified' &&
-            offers.some((offer) =>
-              ['approved', 'completed'].includes(
-                offer.workflow_instances?.status ?? '',
-              ),
-            )
+            customer && offers.length && can('admin.documents', 'admin.issue')
           "
+          :to="{
+            path: '/workspace/administration',
+            query: { customer: customer.id },
+          }"
           class="erp-button"
-          type="button"
-          :disabled="busy"
-          @click="command('lead.stage', { stage: 'offer_letter' })"
+          >Open Administration documents</NuxtLink
         >
-          Record offer letter stage
-        </button>
         <button
           v-if="writable && eligible && !customer"
           class="erp-button"

@@ -59,4 +59,10 @@ Verified the production build, type checking, linting, formatting, 15 unit tests
 
 Live Supabase acceptance remains pending. The local live test was skipped because Docker and Podman are unavailable. CI includes the Finance SQL suite against the migrated test database. Hosted deployments use the four Phase 4 migrations in filename order.
 
-Phase 5 awaits instruction.
+## Phase 5
+
+- Added the Administration client portfolio, scoped KYC replacement and review, template publishing, immutable generated documents, approvals, PDFs, and archiving.
+- Added scoped allocation rules, approval-backed inventory allocation, administrative handover, and the Administration dashboard.
+- Added the full MVP rollback verification suite and a staging readiness and access smoke command.
+
+Hosted staging is pending provisioning and company-approved templates and rules. Follow the [staging runbook](staging.md) for stakeholder acceptance.

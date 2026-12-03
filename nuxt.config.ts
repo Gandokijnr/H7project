@@ -13,6 +13,8 @@ export default defineNuxtConfig({
     supabasePublishableKey: '',
     supabaseSecretKey: '',
     appOrigin: '',
+    adminSetupEmail: '',
+    adminSetupCode: '',
   },
   nitro: {
     preset: 'node-server',

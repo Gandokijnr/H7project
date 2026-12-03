@@ -4,6 +4,7 @@ import { usePermissions } from '~/features/core/data'
 import { inventoryAccess, typeAccess } from '#shared/validation/inventory'
 import { salesAccess } from '#shared/validation/sales'
 import { financeAccess } from '#shared/validation/finance'
+import { adminAccess } from '#shared/validation/administration'
 
 const session = useStaffSession()
 const { can, global } = usePermissions()
@@ -18,6 +19,11 @@ const links = computed(() =>
   [
     { slug: 'tasks', label: 'Assigned tasks', visible: true },
     { slug: 'approvals', label: 'Approval inbox', visible: true },
+    {
+      slug: 'administration',
+      label: 'Administration',
+      visible: can(...adminAccess),
+    },
     { slug: 'finance', label: 'Finance', visible: can(...financeAccess) },
     {
       slug: 'sales',

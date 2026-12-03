@@ -18,9 +18,12 @@ Running `npm run dev` defaults to the development environment when `NUXT_APP_ENV
 
 ## Create the first administrator
 
-1. Create a confirmed Auth user with a password in Supabase Studio or the hosted Dashboard.
-2. Connect `psql` as a trusted project database operator, with the database connection in `PGDATABASE` or your standard libpq configuration. Run `psql -v staff_email=admin@example.test -v "staff_name=System Administrator" -f supabase/bootstrap-administrator.sql` with the actual Auth email.
-3. Sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Invitees set a password from the email before entering the workspace.
+1. Apply the migrations and configure `NUXT_ADMIN_SETUP_EMAIL` as `abahgideon111@gmail.com`.
+2. Generate a random setup code of at least 32 characters and set it as the server-only `NUXT_ADMIN_SETUP_CODE`. Never put the code in client configuration or commit it.
+3. Open `/hall7_ipass`, enter the setup code, administrator name, and a password of at least 12 characters. Registration creates the confirmed Auth account and grants the first system-administrator role. The endpoint refuses further registration once any system administrator exists.
+4. Remove or clear `NUXT_ADMIN_SETUP_CODE` after setup, then sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Invitees set a password from the email before entering the workspace.
+
+The trusted-operator alternative remains available: create a confirmed Auth user, then run `psql -v staff_email=admin@example.test -v "staff_name=System Administrator" -f supabase/bootstrap-administrator.sql` as a trusted project database operator.
 
 Local Supabase captures invitation and reset emails in Mailpit on port 54324. The CLI config points to the checked-in [invite template](supabase/templates/invite.html) and [recovery template](supabase/templates/recovery.html). Configure the matching templates in each hosted project. Set the Auth Site URL to the app origin, add `<app-origin>/auth/password` to the redirect allowlist, and use a 12-character minimum password. Keep public signup and anonymous Auth disabled. [Supabase Auth email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
 
@@ -40,7 +43,7 @@ For Playwright against local Supabase, export the two Supabase variables in the 
 
 To run Playwright with an installed Microsoft Edge browser, set `HALL7_E2E_BROWSER_CHANNEL=msedge`.
 
-The full staff acceptance suite needs a disposable local Supabase stack, Mailpit, and `psql`. Export the local URL, publishable and secret keys, `NUXT_APP_ORIGIN=http://localhost:3000`, `HALL7_E2E_SUPABASE=1`, `HALL7_E2E_STAFF=1`, `HALL7_E2E_DB_URL` from Supabase status, and `HALL7_E2E_MAIL_URL=http://127.0.0.1:54324`. Run `npm run test:e2e` after building. This suite creates test users and business records. Run the rollback-only SQL checks separately with `psql -v ON_ERROR_STOP=1 -f tests/database/core.sql`.
+The full staff acceptance suite needs a disposable local Supabase stack, Mailpit, and `psql`. Export the local URL, publishable and secret keys, `NUXT_APP_ORIGIN=http://localhost:3000`, `HALL7_E2E_SUPABASE=1`, `HALL7_E2E_STAFF=1`, `HALL7_E2E_DB_URL` from Supabase status, and `HALL7_E2E_MAIL_URL=http://127.0.0.1:54324`. Run `npm run test:e2e` after building. This suite creates test users and business records. Run the rollback-only SQL checks separately with `psql -v ON_ERROR_STOP=1 -f tests/database/bootstrap.sql` and the other scripts in `tests/database`.
 
 ## Staging and production
 
@@ -84,3 +87,9 @@ Open **Finance** for property purchases, invoices, payments, receipts, and the c
 A purchase draft requires an existing customer and unit, a sales representative on the original lead, and a schedule that totals the agreed price after the proposed discount. Submit the draft for approval and activate it after approval. For payments, record the transaction, attach evidence, submit for verification, and finalize the approved or rejected decision.
 
 Run the rollback-only finance checks with `psql -v ON_ERROR_STOP=1 -f tests/database/finance.sql` against a disposable migrated database.
+
+## Administration and MVP staging
+
+Open **Administration** to view client portfolios, upload and review private KYC, draft and issue documents, request allocations, and record administrative handover status. Publish approved company text in Administration settings, and configure the document approvals and per-project allocation rules before training stakeholders.
+
+Phase 5 accepts approved UTF-8 plain-text templates, either pasted or uploaded as `.txt`. The application supplies field values and PDF layout. It does not author company terms. Follow the [staging runbook](docs/staging.md) for deployment and stakeholder acceptance. The rollback-only MVP database test is `tests/database/administration.sql`.
