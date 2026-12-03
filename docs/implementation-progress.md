@@ -122,3 +122,10 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - All ten embedded PostgreSQL suites, 22 unit tests, and 16 browser tests passed. The browser suite skipped the staff invitation test that requires live Supabase and test mailboxes.
 - In the embedded PostgreSQL benchmark with 5,000 synthetic leads and 2,000 tasks, five runs of a month-long executive report took 358–572 ms. A one-day project report took 18–47 ms. These measurements cover database execution and synthetic data.
 - Hosted stakeholder reconciliation remains pending. Apply the Phase 10 migration to staging and compare the report against the source dashboards with the same permissions and date basis. Run performance checks with representative staged record volumes.
+
+## Phase 11
+
+- Added durable integration jobs, retry and webhook deduplication, signed intake, consent, redacted administrative history, and worker health.
+- Connected approved sources and adapters for business email, WhatsApp Cloud, Meta Lead Ads and Google Calendar. Existing operational records and reminders provide the automation inputs.
+- Passed 11 embedded PostgreSQL suites, 26 unit tests and 17 Playwright tests. The live Supabase invitation test was skipped. Provider delivery, retry and cancellation were verified with simulated provider responses.
+- Pending live acceptance includes company credentials, approved templates and recipient consent, scheduler activation and actual delivery checks. Signing notices can accept a signed event for an issued legal agreement from an approved signing provider. Accounting and payroll remain dependent on confirmed interfaces.

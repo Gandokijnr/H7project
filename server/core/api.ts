@@ -10,6 +10,10 @@ const errors = {
   INVALID_INPUT: { status: 400, message: 'Invalid request input.' },
   UNAUTHENTICATED: { status: 401, message: 'Authentication is required.' },
   FORBIDDEN: { status: 403, message: 'Access is denied.' },
+  RATE_LIMITED: {
+    status: 429,
+    message: 'Too many requests. Try again shortly.',
+  },
   NOT_FOUND: { status: 404, message: 'Resource was not found.' },
   DUPLICATE_LEAD: {
     status: 409,

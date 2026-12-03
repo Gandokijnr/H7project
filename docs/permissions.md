@@ -88,3 +88,7 @@ Pending parallel approvers use the same workflow permissions and scope as sequen
 | `reporting.manage` | Create or edit department KPI definitions. Requires `reporting.view`.                |
 
 Grant these capabilities at global scope. System Administrators receive them through the migration. Operational grants still determine which source rows an employee can include in a report. A global reporting grant alone provides no access to protected Finance, CRM, HR, Administration or project records. KPI results that represent an entire department require operational access at that department or global scope. **My work** is available to active staff and reads only their assigned work or own employee data using the existing RLS policies. Dashboard and download responses are private and uncached.
+
+## Phase 11 integration permissions
+
+The global `integrations.manage` grant allows authorized staff to manage rules and consent and view redacted job history. It grants neither provider credentials nor access to request bodies. The worker and webhook RPCs are service-role only. Provider callbacks require raw-body signature verification. External intake uses independently scoped signing credentials and an authenticated source-based rate limit.

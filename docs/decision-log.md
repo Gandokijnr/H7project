@@ -74,3 +74,7 @@
 - Compare equal-length reporting periods for dated measures. Show the evaluation timestamp for current balances, queues and stock. A historical snapshot can be a separate feature if Hall 7 later needs point-in-time reporting.
 - Give KPI definitions named calculations and decimal targets. Derive actuals during reporting to keep values synchronized with the source records.
 - Generate standard XLSX workbooks and use literal cells for text. When amounts exceed Excel’s 15-digit numeric precision, export them as text to preserve the source value.
+
+## Phase 11 integration decisions
+
+Use the existing Auth SMTP path for invitation and password messaging. Use durable jobs for business delivery through Resend, official Meta APIs and Google Calendar. Resend sends share the job ID as an idempotency key within the provider window. Ambiguous WhatsApp sends are held for reconciliation. Calendar IDs are deterministic across changes to the same record. Keep accounting and payroll interfaces pending company confirmation.

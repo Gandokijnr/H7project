@@ -92,3 +92,7 @@ All period boundaries use Africa/Lagos and include both selected dates. The imme
 Staff filters follow the responsible person on each metric, such as project manager, sales representative, author, owner, task assignee or approver. Finance uses the purchase’s sales representative. A property type filter requires a matching category or linked unit and excludes work queues without a type relationship. HR measures are available without project or property type restrictions. Payment status applies to payment transactions only.
 
 KPI definitions use reviewed calculation codes and a company-configured target and direction. Compare the actual with the target using the configured direction. Evaluation requires the exact department and dates with other filters cleared. A calculation with no observation or insufficient department-wide operational access shows **No data**.
+
+## Phase 11 automation rules
+
+Outbound rules require explicit activation and customer or lead consent for customer-facing channels. Consent and reminder eligibility are rechecked before dispatch. Approved WhatsApp templates and generic document availability notices keep protected documents in their existing private repository. Duplicate website, Meta and WhatsApp leads preserve the existing CRM record and assignment. The approved source can name a default representative. The worker records an unassigned lead if that representative is inactive.

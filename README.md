@@ -132,3 +132,7 @@ If the SQL Editor reports a duplicate `hr.view` permission, check whether the HR
 Open **Management reporting** in the staff workspace for the executive summary and departmental reports. Choose a period, then apply any project, department, staff, property type or payment status filters. The report displays an equally long preceding period for dated measures and an update time for current snapshots. PDF, CSV and Excel downloads require a separate export permission.
 
 **My work** shows a signed-in employee’s own task deadlines, approval queue, notifications, assigned leads and tickets, and approved personal KPI results when available. Reporting uses the existing operational access rules. Deploy the migrations in filename order, including `20261203140000_management_reporting.sql`, before enabling Phase 10 on staging.
+
+## Integrations
+
+Use **Integrations** to configure approved rules, record consent, and review automated delivery and retries. Deploy the Phase 11 migration and configure credentials and a scheduled worker using the [integration setup and acceptance guide](docs/integrations.md).

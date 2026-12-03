@@ -75,3 +75,7 @@ Run the browser journey with separate authorized accounts and verify the actual 
 5. Set a KPI target for the exact displayed period and department. Compare the resulting actual to the source metric, then change the threshold to verify both outcomes. Confirm that a read-only operator cannot save changes and a project-scoped operator cannot evaluate a department-wide KPI.
 6. Download PDF, CSV and Excel reports for the same period and scope. Check filenames, headings, values and comparison periods. Test a viewer without export permission and confirm that an export request through the API returns 403. Repeat with assigned-only and project-scoped accounts to check record isolation.
 7. Time an executive report and a narrow project report against representative record volumes, including concurrent requests from two scopes. Record the dataset size, timings and filter set with stakeholder sign-off.
+
+## External integrations acceptance
+
+Configure provider test accounts and a scheduled worker in staging, then run the [integration acceptance checklist](integrations.md#staging-acceptance).

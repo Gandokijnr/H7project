@@ -103,3 +103,7 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 - `management_report(date,date,uuid,uuid,uuid,uuid,text,text)` is a security-invoker reporting function. It returns dated and snapshot metrics, actionable department tasks, workloads and KPI results. Amounts and KPI targets are returned as decimal strings.
 - `save_reporting_kpi(jsonb)` enforces the management permission and records changes through the centralized audit function. Authenticated roles have read access through RLS and save through that RPC.
 - Date indexes cover lead acquisitions, Finance purchases and payments, tickets and department task creation. Existing project, assignment and purchase indexes remain in use.
+
+## Phase 11 integration objects
+
+The private integration tables store event rules, queued jobs, attempts and delivery state, webhook IDs, short-lived intake rate counters, worker heartbeats, and consent evidence references. Lead jobs clear the inbound contact payload after processing. Jobs are unique by channel and event key. Provider webhook IDs are unique per source and delivery callbacks can reconcile before or after the corresponding worker acknowledges a send.

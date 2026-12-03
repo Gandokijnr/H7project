@@ -73,3 +73,7 @@ Probation, performance, KPI, and training use typed review records tied to publi
 The Nitro API at `GET /api/v1/reporting` validates dates, identifiers, report section and output format. It calls `management_report` with the staff session, so the reporting aggregates execute under the caller’s existing operational RLS policies. Department reports are projections of the same executive dataset. PDF uses the existing document renderer. CSV and Excel use the same numeric strings and reporting rows returned by the database.
 
 `GET /api/v1/reporting/me` reads assigned operational work, the shared approval inbox and authorized employee KPI results. Lists are capped at ten rows per category, with workspace links for the full queues. No operational or report snapshots are cached. Requests read fresh records, and the database supplies a common evaluation timestamp for the management report. Supporting indexes cover report dates and department work. Review query plans with representative production volumes before applying cache or materialized-view strategies.
+
+## Phase 11 integrations
+
+Business transactions queue references to committed operational events in PostgreSQL. A scheduled Nitro worker claims batches with expiring leases and sends through provider adapters after commit. The existing in-app notification rows feed reminders, and external captures reuse the Sales leads, assignment notification and audit infrastructure. Providers never receive direct database access. [Integration setup and API contract](integrations.md)

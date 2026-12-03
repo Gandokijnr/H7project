@@ -17,6 +17,11 @@ onMounted(() => {
 const message = ref('')
 const links = computed(() =>
   [
+    {
+      slug: 'integrations',
+      label: 'Integrations',
+      visible: global('integrations.manage'),
+    },
     { slug: 'my-work', label: 'My work', visible: true },
     {
       slug: 'reporting',
