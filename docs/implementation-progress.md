@@ -65,4 +65,19 @@ Live Supabase acceptance remains pending. The local live test was skipped becaus
 - Added scoped allocation rules, approval-backed inventory allocation, administrative handover, and the Administration dashboard.
 - Added the full MVP rollback verification suite and a staging readiness and access smoke command.
 
-Hosted staging is pending provisioning and company-approved templates and rules. Follow the [staging runbook](staging.md) for stakeholder acceptance.
+### MVP acceptance results
+
+On 3 December 2026, all 21 migrations replayed in embedded PostgreSQL and all seven database suites passed. The rollback-only MVP case registered and qualified a lead, converted it to a customer, approved and issued the offer, activated the purchase, independently verified a payment, generated a receipt, and approved the allocation. The Sales stage and inventory status synchronized, one active allocation existed, and the remaining balance stayed at 734.56 after a 500.00 payment on a 1,234.56 purchase.
+
+Security checks covered unauthorized stage changes and allocation, early document issuance, edits to an issued document, KYC self-verification, private KYC reads, and Finance visibility. Finance regression checks covered duplicates, installments, rejection, and controlled reversals. The standalone production build returned the issued PDF and denied draft and anonymous downloads against a controlled Supabase API fixture.
+
+The build, lint, type checking, 17 unit tests, and 12 browser tests passed. The browser test requiring a live Supabase stack and test mailboxes was skipped. Browser fixtures and embedded PostgreSQL verify different layers of the MVP. Hosted Auth, Storage, email delivery, and stakeholder sign-off remain pending.
+
+The [staging runbook](staging.md), environment template, and read-only smoke command are ready. A dedicated staging Supabase project and HTTPS app deployment are still needed, along with company-approved templates, allocation rules, and test mailboxes. Phase 6 has not started.
+
+## Phase 6 preflight
+
+- Reviewed the reported inspection outcome and staff invitation failures. The inspection fix explains when an outcome can be recorded and distinguishes an early attempt from a changed booking. The database regression covers both the blocked early attempt and successful completion when due.
+- The invitation fix exposes actionable email delivery errors. A verified sending domain and a successful hosted test invitation are still needed to close the reported delivery issue.
+- Replayed all 21 migrations and passed all seven PostgreSQL suites, including the Sales, Finance, and Administration handoffs. The hosted readiness endpoint responded successfully.
+- The existing versioned workflow engine and Administration document engine are the integration points for Phase 6. Company-approved authority rules, agreement templates, and Legal's signature requirements remain configuration and acceptance inputs.

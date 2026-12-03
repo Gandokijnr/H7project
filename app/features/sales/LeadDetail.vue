@@ -57,6 +57,21 @@ const info = reactive({
 const booking = computed(() =>
   inspections.value.find((i) => i.status === 'booked'),
 )
+const pendingInspection = ref(false)
+const bookingTime = computed(() =>
+  booking.value ? Date.parse(booking.value.scheduled_at) : null,
+)
+watch(bookingTime, (scheduled, _previous, onCleanup) => {
+  let timer: ReturnType<typeof setTimeout>
+  function update() {
+    const remaining = scheduled === null ? 0 : scheduled - Date.now()
+    pendingInspection.value = remaining > 0
+    if (remaining > 0)
+      timer = setTimeout(update, Math.min(remaining, 2_147_483_647))
+  }
+  update()
+  onCleanup(() => clearTimeout(timer))
+})
 const eligible = computed(() =>
   ['qualified', 'offer_letter', 'payment'].includes(props.lead.stage),
 )
@@ -362,6 +377,10 @@ function selectBooking() {
         </li>
       </ul>
       <template v-if="booking && writable">
+        <p v-if="pendingInspection" class="mt-4 text-sm text-muted">
+          You can record the outcome once the scheduled inspection time arrives.
+          If the visit time has changed, reschedule the booking above.
+        </p>
         <form
           class="erp-form mt-4 sm:grid-cols-2"
           @submit.prevent="
@@ -393,7 +412,10 @@ function selectBooking() {
               maxlength="4000"
             />
           </label>
-          <button class="erp-primary self-end" :disabled="busy">
+          <button
+            class="erp-primary self-end"
+            :disabled="busy || pendingInspection"
+          >
             Record inspection outcome
           </button>
         </form>

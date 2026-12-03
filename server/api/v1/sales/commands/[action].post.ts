@@ -22,6 +22,25 @@ export default apiHandler('sales.command', async (event) => {
     throw new ApiError('FORBIDDEN')
   const result = await supabase.rpc('sales_execute', parameters)
   if (
+    action === 'inspection.finish' &&
+    'id' in payload &&
+    result.error?.code === '23514'
+  ) {
+    const inspection = databaseResult(
+      await supabase
+        .from('sales_inspections')
+        .select('status,scheduled_at')
+        .eq('id', payload.id)
+        .maybeSingle(),
+    )
+    if (
+      inspection?.status === 'booked' &&
+      Date.parse(inspection.scheduled_at) > Date.now()
+    )
+      throw new ApiError('INSPECTION_NOT_DUE')
+    throw new ApiError('INSPECTION_STATE_CHANGED')
+  }
+  if (
     result.error?.code === '23505' &&
     (action === 'lead.create' || action === 'lead.edit')
   )

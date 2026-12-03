@@ -25,7 +25,7 @@ The catalog supports View, Create, Edit, Submit, Approve, Reject, Export, Archiv
 
 Nitro checks caller identity and permissions and validates inputs. The database repeats command checks, uses RLS for reads, and denies direct table writes. The bootstrap role is immutable. The application prevents removal or deactivation of the last active global system administrator. Workflow authority also requires the current step assignment. Staff cannot approve their own requests.
 
-Deactivation denies access immediately. Reactivation requires a newly created Auth session. The Auth identity remains available for history. Email signup and email confirmations must stay enabled to allow the first verified user to claim the initial administrator role. Later public signups receive no staff profile or workspace permissions unless invited. Keep anonymous Auth disabled.
+Deactivation denies access immediately. Reactivation requires a newly created Auth session. The Auth identity remains available for history. Email signup and confirmation allow the designated first administrator to claim the initial role. The database matches the confirmed Auth email against a private setup record. Subsequent staff access requires an invitation. Keep anonymous Auth disabled.
 
 ## Phase 2
 

@@ -14,10 +14,10 @@ test('renders the foundation and reflects database readiness', async ({
   ).toBeVisible()
 })
 
-test('renders the first-administrator setup page', async ({ page }) => {
+test('renders the first-administrator registration page', async ({ page }) => {
   await page.goto('/hall7_ipass')
   await expect(
-    page.getByRole('heading', { name: 'Set up the first administrator' }),
+    page.getByRole('heading', { name: 'Register the first administrator' }),
   ).toBeVisible()
   await expect(
     page.getByText(

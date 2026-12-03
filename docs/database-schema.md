@@ -60,7 +60,7 @@ Apply `20261202150000_administration.sql`, `20261202160000_administration_comman
 
 ## Initial administrator
 
-Apply `20261202180000_initial_admin_setup.sql` and `20261203000000_public_first_admin_signup.sql` after the core staff and access migrations. The latter records a permanent bootstrap-completed marker and allows only the first email-confirmed signup to claim the global administrator role. The claim is serialized with staff invitation operations; later public signups receive no ERP staff profile.
+Apply the first-admin migrations through `20261203010000_restrict_first_admin_signup.sql`. Public claims require the email in `erp_private.first_admin_email` to match the confirmed Auth email. The claim is serialized with staff invitation operations and records a permanent completion marker.
 
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.

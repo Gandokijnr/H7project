@@ -20,10 +20,35 @@ const errors = {
     status: 409,
     message: 'The operation conflicts with the current state.',
   },
+  INSPECTION_NOT_DUE: {
+    status: 409,
+    message:
+      'Record the outcome once the inspection’s scheduled time has arrived.',
+  },
+  INSPECTION_STATE_CHANGED: {
+    status: 409,
+    message:
+      'This inspection or its lead has changed. Reopen the lead and check the current booking before recording an outcome.',
+  },
   BOOTSTRAP_NOT_READY: {
     status: 503,
     message:
       'Administrator setup is not ready. Apply the pending Hall 7 ERP database migrations, then try again.',
+  },
+  INVITATION_SMTP_REQUIRED: {
+    status: 503,
+    message:
+      'This address cannot receive invitations from the default email service. Configure custom SMTP in Supabase Auth, then retry.',
+  },
+  INVITATION_RATE_LIMITED: {
+    status: 429,
+    message:
+      'The invitation email limit has been reached. Wait before sending another invitation.',
+  },
+  INVITATION_DELIVERY_FAILED: {
+    status: 503,
+    message:
+      'The invitation email could not be sent. Check the Supabase Auth logs and email delivery settings, then retry.',
   },
   UNAVAILABLE: { status: 503, message: 'A required service is unavailable.' },
   INTERNAL_ERROR: { status: 500, message: 'An unexpected error occurred.' },

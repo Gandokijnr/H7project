@@ -22,7 +22,7 @@
 - A lead needs at least one phone or email. Comparison uses lowercase trimmed email and digit-normalized phone, including equivalent Nigerian local and +234 formats. Authorized managers can merge alternate contact records and preserve both timelines. A source with an open inspection, offer, or customer record requires separate resolution.
 - Record a contact activity before Contacted. Booking requires an active interested project and assigned active representative. Record attendance and outcome at or after the appointment. Cancellation or a no-show returns the lead to Contacted.
 - Qualification requires a conducted inspection and enough points from active criteria. Disqualification and manual returns require a reason. Return paths check inspection and offer state.
-- A qualified lead can request an offer for a visible available or reserved unit in the active interested project. Offer Letter requires approval from a configured workflow. Payment requires future Finance integration. Offer document generation is scheduled for Phase 5.
+- A qualified lead can request an offer for a visible available or reserved unit in the active interested project. The lead reaches Offer Letter after the approved offer document is issued. A verified Finance payment advances the lead to Payment.
 - Conversion copies existing lead contact details and preserves the original lead. Customer property associations are separate from sales, allocations, and verified payments.
 - Forecast is the estimated transaction value weighted by its stage probability for visible open leads. New leads count a rolling seven days. Aging measures time in the current stage. Forecast values are estimates.
 

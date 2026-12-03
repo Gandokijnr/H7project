@@ -19,8 +19,9 @@ Running `npm run dev` defaults to the development environment when `NUXT_APP_ENV
 ## Create the first administrator
 
 1. Apply the database migrations. In Supabase Auth, enable email signup and email confirmations, set the Site URL to the app origin, and allow redirects to `<app-origin>/auth/password`.
-2. Open `/hall7_ipass` and register with an email address, name, and password of at least 12 characters. Confirm the email from the confirmation message. The first verified signup to complete the claim becomes the system administrator; the claim is atomic, so simultaneous signups cannot both become administrators.
-3. Sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Later public signups do not receive staff access; staff must be invited.
+2. In the intended Supabase project, a trusted database operator designates the first administrator using `insert into erp_private.first_admin_email(email) values ('admin@example.test');`. Use the intended address in lowercase. The address is stored privately and the database requires a verified match to claim first-administrator access.
+3. Open `/hall7_ipass` and register with the designated email address, name, and password of at least 12 characters. Follow the confirmation email to complete the one-time claim.
+4. Sign in at `/auth/login`. Use **Staff** to invite users, **Departments** to manage teams and heads, and **Roles and permissions** to grant access. Subsequent ERP staff access requires an invitation.
 
 The trusted-operator alternative remains available: create a confirmed Auth user, then run `psql -v staff_email=admin@example.test -v "staff_name=System Administrator" -f supabase/bootstrap-administrator.sql` as a trusted project database operator.
 
@@ -49,6 +50,21 @@ The full staff acceptance suite needs a disposable local Supabase stack, Mailpit
 Use a dedicated Supabase project for each environment. Configure the deployment platform using the variable names in `.env.staging.example` or `.env.production.example`. Set each deployment's HTTPS Supabase origin, publishable key, server-only secret key, and matching HTTPS application origin. The runtime loads credentials from the deployment environment.
 
 Vercel builds use Nitro's Vercel preset and emit `.vercel/output`; leave Vercel's custom Output Directory unset rather than pointing it at `dist`.
+
+### Resend for hosted Auth email
+
+Verify a Hall 7 sending domain in Resend. In the target Supabase project's **Authentication → Emails → SMTP Settings**, enable custom SMTP and enter these values. [Resend setup for Supabase](https://resend.com/blog/how-to-configure-supabase-to-send-emails-from-your-domain)
+
+| Setting        | Value                                    |
+| -------------- | ---------------------------------------- |
+| Sender name    | Hall 7 ERP                               |
+| Sender address | An address on the verified Resend domain |
+| Host           | `smtp.resend.com`                        |
+| Port           | `465`                                    |
+| Username       | `resend`                                 |
+| Password       | A Resend API key with sending access     |
+
+Store the key in the Supabase SMTP password field. Use the checked-in Auth templates and allow the deployment's `/auth/password` URL. For delivery verification, send an invitation to an approved test mailbox, check its status in Resend, and open the link to verify that it reaches Hall 7's password setup page. If sending fails, review the corresponding `/invite` entry in Supabase Auth logs. [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
 
 From an isolated checkout, link the CLI to the intended project using `npx supabase link --project-ref <ref>`. Review the target and pending migrations with `npx supabase db push --remote --dry-run` before running `npx supabase db push --remote`. Apply each release to staging before production. Deployment credentials and database passwords belong in the deployment secret store.
 
@@ -94,3 +110,5 @@ Run the rollback-only finance checks with `psql -v ON_ERROR_STOP=1 -f tests/data
 Open **Administration** to view client portfolios, upload and review private KYC, draft and issue documents, request allocations, and record administrative handover status. Publish approved company text in Administration settings, and configure the document approvals and per-project allocation rules before training stakeholders.
 
 Phase 5 accepts approved UTF-8 plain-text templates, either pasted or uploaded as `.txt`. The application supplies field values and PDF layout. It does not author company terms. Follow the [staging runbook](docs/staging.md) for deployment and stakeholder acceptance. The rollback-only MVP database test is `tests/database/administration.sql`.
+
+Use `.env.staging.example` to configure a separate staging deployment. Run `npm run test:staging` before stakeholder testing and record the hosted results alongside the local evidence in [implementation progress](docs/implementation-progress.md).

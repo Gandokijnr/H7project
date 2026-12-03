@@ -66,6 +66,12 @@ begin
  perform public.sales_execute('lead.activity',jsonb_build_object('id',lead_key,'kind','call','body','Discussed property preferences'));
  perform public.sales_execute('lead.stage',jsonb_build_object('id',lead_key,'stage','contacted'));
  visit:=public.sales_execute('inspection.book',jsonb_build_object('id',lead_key,'scheduledAt',clock_timestamp()+interval '2 days'));
+ begin
+   perform public.sales_execute('inspection.finish',jsonb_build_object('id',visit,'attended',true,'outcome','Early outcome'));
+   raise exception 'A future inspection accepted an outcome';
+ exception when check_violation then null;
+ end;
+ assert (select status from public.sales_inspections where id=visit)='booked';
  assert not exists(select 1 from public.notifications where kind='inspection_reminder');
  perform public.sales_execute('inspection.reschedule',jsonb_build_object('id',visit,'scheduledAt',clock_timestamp()+interval '1.1 seconds'));
  assert exists(select 1 from public.tasks where title='Conduct sales inspection' and assignee_id=rep);

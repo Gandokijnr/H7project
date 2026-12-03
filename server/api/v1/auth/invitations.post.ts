@@ -25,7 +25,13 @@ export default apiHandler('auth.invite', async (event) => {
   if (error) {
     if (error.code === 'email_exists' || error.code === 'user_already_exists')
       throw new ApiError('CONFLICT')
-    throw new ApiError('UNAVAILABLE')
+    if (error.code === 'email_address_not_authorized')
+      throw new ApiError('INVITATION_SMTP_REQUIRED')
+    if (error.status === 429 || error.code === 'over_email_send_rate_limit')
+      throw new ApiError('INVITATION_RATE_LIMITED')
+    if (error.code === 'email_address_invalid')
+      throw new ApiError('INVALID_INPUT')
+    throw new ApiError('INVITATION_DELIVERY_FAILED')
   }
   databaseResult(
     await supabase.rpc('erp_confirm_invitation', {

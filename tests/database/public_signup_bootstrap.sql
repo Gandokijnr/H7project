@@ -1,5 +1,8 @@
 begin;
 
+insert into erp_private.first_admin_email(email)
+values ('public-admin@example.test');
+
 insert into auth.users(id, email, email_confirmed_at, raw_user_meta_data)
 values
   (
@@ -55,6 +58,26 @@ begin
 end;
 $$;
 
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"fb000000-0000-4000-8000-000000000001","session_id":"fc000000-0000-4000-8000-000000000001","role":"authenticated"}',
+  true
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"fb000000-0000-4000-8000-000000000002","session_id":"fc000000-0000-4000-8000-000000000002","role":"authenticated"}',
+  true
+);
+do $$
+begin
+  begin
+    perform public.erp_claim_invitation();
+    raise exception 'An email other than the designated email claimed setup';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$$;
 select set_config(
   'request.jwt.claims',
   '{"sub":"fb000000-0000-4000-8000-000000000001","session_id":"fc000000-0000-4000-8000-000000000001","role":"authenticated"}',
