@@ -48,3 +48,11 @@ Run the browser journey with separate authorized accounts and verify the actual 
 3. Open an existing customer, assign the officer, log a customer call and an internal note, and check visibility using a separate staff account without the internal grant.
 4. Register and assign a test complaint with a near-term response deadline. Confirm that the assigned task appears. Let the deadline pass and verify one supervisor notification and escalation entry, then wait through another job run and confirm there is no duplicate.
 5. Start work, resolve with notes, close, and record satisfaction feedback. Reopen with a new deadline and confirm the original resolution remains in history. Check the dashboard counters and verify that private attachments still use the repository's access controls.
+
+## Construction acceptance
+
+1. Open a test project with scoped construction access. Initialize stages, choose a published workflow, and configure two weighted milestones. Submit progress from the recorder account, approve independently, and verify the weighted project, stage, and block totals.
+2. Draft and approve daily and weekly reports. Export the approved weekly PDF and check its dates, content, and management comments.
+3. Confirm the Supabase project-wide upload limit permits the intended file size. Upload a construction file larger than 6 MiB, interrupt the transfer, and retry the same file in the same browser session. Publish a revision and verify that a restricted account cannot download either version. [Supabase resumable uploads](https://supabase.com/docs/guides/storage/uploads/resumable-uploads)
+4. Report a defect with a site photo. Submit repair evidence and close it only after approval. Confirm that the defect appears on the project dashboard until closure.
+5. Apply a company-approved handover policy to a synthetic purchase. Try completing handover before approval or below the configured payment threshold. Then file the acknowledgment and complete an eligible, approved handover. Verify that inventory changes to Handed Over and the Finance balance stays the same.

@@ -18,6 +18,8 @@ import MemberSelect from '~/features/core/MemberSelect.vue'
 import ActivityHistory from './ActivityHistory.vue'
 import InventoryFiles from './InventoryFiles.vue'
 import UnitPanel from './UnitPanel.vue'
+import ConstructionPanel from '~/features/construction/ConstructionPanel.vue'
+import { staffRequest } from '~/features/auth/session'
 import { inventoryAll, inventoryCommand } from './data'
 
 interface Editor {
@@ -40,6 +42,8 @@ const totals = ref<Availability[]>([])
 const people = ref<Member[]>([])
 const activities = ref<Activity[]>([])
 const projectId = ref('')
+const showConstruction = ref(false)
+const constructionProgress = ref<Record<string, number | null>>({})
 const statusFilter = ref('')
 const textFilter = ref('')
 const edit = ref<Editor>()
@@ -79,11 +83,29 @@ const labels = {
 async function loadCounts() {
   if (readsStock.value) totals.value = await inventoryAll('availability')
 }
+async function loadConstruction() {
+  if (!can('construction.view')) return
+  const entries: [string, number | null][] = []
+  for (let page = 1; ; page++) {
+    const rows = await staffRequest<
+      { project_id: string; progress: number | null }[]
+    >('/api/v1/construction/portfolio?pageSize=100&page=' + page)
+    entries.push(
+      ...rows.map((row): [string, number | null] => [
+        row.project_id,
+        row.progress,
+      ]),
+    )
+    if (rows.length < 100) break
+  }
+  constructionProgress.value = Object.fromEntries(entries)
+}
 async function load() {
   const [portfolio, members] = await Promise.all([
     inventoryAll('projects'),
     list('directory'),
     loadCounts(),
+    loadConstruction(),
   ])
   projects.value = portfolio
   people.value = members
@@ -99,6 +121,7 @@ onMounted(() => run(load))
 function open(id: string) {
   if (busy.value) return
   projectId.value = id
+  showConstruction.value = false
   edit.value = undefined
   confirmArchive.value = false
   activities.value = []
@@ -171,6 +194,10 @@ function inventoryChanged() {
   <div class="space-y-5">
     <p v-if="feedback" role="status">{{ feedback }}</p>
     <div v-if="!project" class="space-y-5">
+      <p v-if="can('construction.view')" class="text-sm text-muted">
+        {{ Object.keys(constructionProgress).length }} active construction
+        projects
+      </p>
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="erp-form grid-cols-2">
           <label
@@ -231,6 +258,9 @@ function inventoryChanged() {
           <p v-if="item.location" class="mt-1 text-sm text-muted">
             {{ item.location }}
           </p>
+          <p v-if="constructionProgress[item.id] != null" class="mt-1 text-sm">
+            Construction progress {{ constructionProgress[item.id] }}%
+          </p>
           <p v-if="!item.confirmed" class="mt-2 text-sm text-muted">
             Pending company confirmation
           </p>
@@ -282,6 +312,15 @@ function inventoryChanged() {
           <UiBadge v-if="!project.confirmed" tone="warning"
             >Pending company confirmation</UiBadge
           >
+          <button
+            v-if="can('construction.view')"
+            type="button"
+            class="erp-button"
+            :aria-pressed="showConstruction"
+            @click="showConstruction = !showConstruction"
+          >
+            {{ showConstruction ? 'Return to inventory' : 'Construction' }}
+          </button>
           <button
             v-if="canEditProject(project)"
             class="erp-button"
@@ -456,7 +495,13 @@ function inventoryChanged() {
       </form>
     </UiCard>
 
-    <template v-if="project">
+    <ConstructionPanel
+      v-if="project && showConstruction && can('construction.view')"
+      :key="project.id"
+      :project="project"
+      :members="people"
+    />
+    <template v-else-if="project">
       <UnitPanel
         v-if="readsStock && totalsByProject[project.id]"
         :key="project.id"

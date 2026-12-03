@@ -54,3 +54,9 @@
 - Extend the Sales customer record through a separate officer association. Keep assignments, communications, complaints, and surveys in Client Relations.
 - Link existing issued repository documents and reuse their download authorization. Record staff-assisted survey results and retain the published prompts referenced by each result.
 - Schedule overdue notifications in PostgreSQL and keep manual escalation approvals on the shared workflow engine.
+
+## Phase 8
+
+- Use weighted milestones and preserve the approved observations that produced each milestone's current progress.
+- Extend project file metadata and reuse Supabase Storage. Reserve unique object paths for file revisions and finalize only after validating the stored object's type and size.
+- Keep company financial thresholds configurable for handover. Use the existing inventory transition after rechecking the purchase, allocation, and approval under lock.

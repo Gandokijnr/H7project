@@ -55,3 +55,9 @@ Workflow instances still pin a published version. A step may require all its nam
 ## Client Relations
 
 The Client Relations workspace links to the Sales customer and property records. Financial summaries use the existing Finance API, and issued-document attachments use the existing Administration repository and download authorization. Ticket assignments create shared tasks. Manual escalations can start a published workflow, and the deadline job sends scoped in-app notifications with duplicate suppression.
+
+## Construction
+
+Construction extends the existing Projects workspace and uses the shared workflow engine for progress, daily and weekly reports, repairs, updates, and handover. Weighted progress is calculated in PostgreSQL. Files extend the existing project file repository with a private Supabase Storage namespace. The browser transfers resumable chunks directly to Storage and uses short-lived download links.
+
+Handover reuses the Administration handover, inventory allocation, and Finance balance. Finalization locks the authoritative purchase and unit, rechecks eligibility, and invokes the existing inventory transition. Project updates link approved content to active purchases for future delivery channels.

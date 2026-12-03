@@ -97,3 +97,11 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - The rollback test covers the full complaint path, including manual workflow escalation, duplicate suppression for an overdue notification, restricted internal notes, resolution history after reopening, and satisfaction reporting.
 - All eight embedded PostgreSQL suites, 17 unit tests, and 13 browser tests passed. One browser test requiring live Supabase and test mailboxes was skipped.
 - Hosted verification remains pending. Enable Supabase Cron and confirm delivery with scoped test accounts before live use. Attachments reference existing issued or archived documents. Survey recording is staff-assisted.
+
+## Phase 8
+
+- Added construction plans, project stages, weighted milestones, dependency controls, and approved progress history at project, stage, building, and unit level.
+- Added daily and weekly reports, weekly PDF export, site defects and repair evidence, and approved project updates linked to active purchases. All review flows use the existing approval inbox.
+- Extended the project file repository with private resumable uploads, version links, and validation. The construction bucket accepts PDF and supported image files up to 50 MiB, subject to the hosted project limit.
+- Extended Administration handovers with a company-configured readiness policy, independent approval, filed acknowledgment, and transactional inventory completion. Tests verify that handover leaves the Finance balance unchanged.
+- The database tests cover weighted progress, dependency cycles, approval, repair closure, private file revision finalization, and authorized handover. Hosted resumable transfer and stakeholder acceptance remain pending.

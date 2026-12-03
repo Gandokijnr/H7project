@@ -25,6 +25,7 @@ declare
  payment_key uuid; payment_method uuid; allocation_key uuid; kyc_type uuid; old_file uuid; new_file uuid;
  receipt_key uuid; handover_key uuid; role_key uuid; upload jsonb; template_payload jsonb; original_body text;
  agreement_key uuid; revision_key uuid;
+ acknowledgment_key uuid; handover_payload jsonb;
 begin
  perform set_config('request.jwt.claims',owner_claims,true);
  select id into project_key from public.projects where reference='CAPE';
@@ -219,6 +220,43 @@ begin
    from public.admin_document_details where id=agreement_key);
  assert (select body_sha256 from public.admin_documents where id=agreement_key)
    <> (select body_sha256 from public.admin_documents where id=revision_key);
+
+ perform public.admin_execute('handover.save',jsonb_build_object('id',allocation_key,'status','ready','scheduledOn',clock_date));
+ role_key:=public.erp_execute('role.save','{"name":"Construction handover verification","permissions":["construction.approve","construction.view","admin.handover","inventory.view","finance.view"]}');
+ perform public.erp_execute('role.assign',jsonb_build_object('roleId',role_key,'staffId',reviewer,'scope','global'));
+ handover_payload:=jsonb_build_object('projectId',project_key,'id',handover_key,'allocationId',allocation_key,
+   'checked',jsonb_build_array('Inspect unit'));
+ perform public.construction_handover('handover.policy',handover_payload||jsonb_build_object('minimumPaidPercent','90.00',
+   'checklist',jsonb_build_array('Inspect unit'),'requiredDocumentKinds',jsonb_build_array('legal_agreement'),'versionId',workflow_version));
+ begin
+   perform public.construction_handover('handover.submit',handover_payload);
+   raise exception 'Below-threshold handover admitted';
+ exception when check_violation then null;
+ end;
+ assert not public.inventory_authorize('unit.status',jsonb_build_object('id',unit_key,'status','handed_over'));
+ perform public.construction_handover('handover.policy',handover_payload||jsonb_build_object('minimumPaidPercent','30.00',
+   'checklist',jsonb_build_array('Inspect unit'),'requiredDocumentKinds',jsonb_build_array('legal_agreement'),'versionId',workflow_version));
+ perform public.construction_handover('handover.submit',handover_payload);
+ select construction_workflow_id into approval from public.admin_handovers where id=handover_key;
+ upload:=public.inventory_execute('document.prepare',jsonb_build_object('projectId',project_key,'unitId',unit_key,
+   'name','Filed acknowledgment','kind','document','mimeType','application/pdf'));
+ acknowledgment_key:=(upload->>'id')::uuid;
+ insert into storage.objects(bucket_id,name,metadata)
+   values('erp-private',upload->>'path','{"mimetype":"application/pdf"}');
+ perform public.inventory_execute('document.finalize',jsonb_build_object('id',acknowledgment_key));
+ handover_payload:=handover_payload||jsonb_build_object('fileId',acknowledgment_key);
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ begin
+   perform public.construction_handover('handover.complete',handover_payload);
+   raise exception 'Handover completed without approval';
+ exception when check_violation then null;
+ end;
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ perform public.construction_handover('handover.complete',handover_payload);
+ perform set_config('request.jwt.claims',owner_claims,true);
+ assert (select status from public.property_units where id=unit_key)='handed_over';
+ assert (select status='recorded' and acknowledgment_file_id=acknowledgment_key from public.admin_handovers where id=handover_key);
+ assert (select outstanding from public.finance_balances where id=purchase_key)=734.56;
 end;
 $$;
 rollback;

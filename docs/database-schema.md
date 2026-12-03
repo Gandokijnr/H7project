@@ -74,6 +74,13 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 - `relations_rules` and `relations_escalations` store supervisor rules and one notification event per ticket cycle, deadline, and recipient.
 - `relations_questionnaires` stores rating and feedback prompts. `relations_surveys` links each recorded answer to one existing ticket, interaction, or fully paid active purchase.
 
+## Construction
+
+- `construction_plans`, `construction_stages`, and `construction_milestones` hold the per-project workflow, stage order, milestone scope, dependency, schedule, weight, and approved progress.
+- `construction_submissions` retains reports, progress submissions, repair evidence, and updates. `construction_defects` tracks repairs through inspection. `construction_update_purchases` links approved updates to existing purchases.
+- `project_files` stores construction classification, size, and revision metadata. The private `erp-construction` bucket uses distinct paths for each version.
+- `construction_handover_policies` stores the company checklist, required document kinds, and configured payment threshold. `admin_handovers` holds the approval reference, frozen policy snapshot, and filed acknowledgment.
+
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
 - `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.

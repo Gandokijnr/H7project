@@ -18,10 +18,13 @@ test('manages a portfolio project, property types and visible availability', asy
     'projects.manage',
     'inventory.manage',
     'property_types.manage',
+    'construction.view',
+    'construction.manage',
   ]
   let project: Record<string, unknown> | undefined
   let propertyType: Record<string, unknown> | undefined
   let unit: Record<string, unknown> | undefined
+  let constructionInitialized = false
   const createdAt = '2026-12-02T09:00:00Z'
 
   await page.addInitScript(
@@ -59,6 +62,40 @@ test('manages a portfolio project, property types and visible availability', asy
         break
       case '/api/v1/core/directory':
         data = [member]
+        break
+      case '/api/v1/construction/portfolio':
+      case '/api/v1/construction/milestones':
+      case '/api/v1/construction/defects':
+      case '/api/v1/construction/submissions':
+      case '/api/v1/construction/files':
+      case '/api/v1/construction/policy':
+      case '/api/v1/construction/plan':
+        data = []
+        break
+      case '/api/v1/construction/stages':
+        data = constructionInitialized
+          ? [{ id: id('5'), name: 'Setting Out', position: 1 }]
+          : []
+        break
+      case '/api/v1/construction/summary':
+        data = {
+          progress: null,
+          upcoming: 0,
+          delayed: 0,
+          pending_reports: 0,
+          open_defects: 0,
+          stage_progress: {},
+          building_progress: {},
+          unit_progress: {},
+        }
+        break
+      case '/api/v1/construction/commands/plan.setup':
+        expect(route.request().postDataJSON()).toEqual({
+          projectId,
+          versionId: null,
+        })
+        constructionInitialized = true
+        data = { id: projectId }
         break
       case '/api/v1/inventory/projects':
         data = project ? [project] : []
@@ -199,5 +236,14 @@ test('manages a portfolio project, property types and visible availability', asy
   ).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Cancel reservation' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Construction', exact: true }).click()
+  await page.getByRole('button', { name: 'Initialize standard stages' }).click()
+  await expect(
+    page.getByText('1. Setting Out · —', { exact: true }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Files', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Construction document repository' }),
   ).toBeVisible()
 })

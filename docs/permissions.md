@@ -65,3 +65,9 @@ Pending parallel approvers use the same workflow permissions and scope as sequen
 - `relations.edit` permits authorized ticket transitions, communication entries, and satisfaction responses. `relations.manage` controls assignment and escalation. Global management controls the shared categories, questionnaires, and escalation rules.
 - `relations.internal` is required in addition to profile access for internal communications. Existing Finance and Administration permissions still control balances and document downloads.
 - Only the database scheduler and service role can invoke overdue escalation. Recipient notifications grant no access to the underlying customer record by themselves.
+
+## Construction
+
+- Grant the appropriate existing Projects access and scoped `construction.view`, `construction.record`, `construction.manage`, or `construction.approve` permissions. Construction scopes are evaluated against the owning project.
+- Staff submitting records to review also need the existing workflow create and submit permissions. Assigned approvers use their existing workflow decision permissions.
+- Construction handover requires both the applicable construction permission and scoped `admin.handover`. Private file access follows the project permission and upload ownership.

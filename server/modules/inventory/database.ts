@@ -64,6 +64,7 @@ export async function listInventory(
       .from('project_files')
       .select('id,project_id,unit_id,name,kind,mime_type')
       .eq('project_id', project)
+      .eq('storage_scope', 'inventory')
     query = unit ? query.eq('unit_id', unit) : query.is('unit_id', null)
     return databaseResult(
       await query

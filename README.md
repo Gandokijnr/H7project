@@ -116,3 +116,7 @@ Use `.env.staging.example` to configure a separate staging deployment. Run `npm 
 ## Client Relations
 
 Open **Client Relations** to review customer communications, manage requests and complaints, or record satisfaction feedback. In **Settings**, publish categories and questionnaires and configure supervisors and deadline rules before processing tickets. Use the [staging runbook](docs/staging.md) to verify the scheduler and cross-department ticket handoff.
+
+## Construction
+
+Open an existing project and choose **Construction**. Configure its published approval workflow, initialize the standard stages, and set milestone weights. Use **Files** for private resumable uploads. The [staging runbook](docs/staging.md) covers upload verification and the handover checks.

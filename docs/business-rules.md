@@ -56,3 +56,9 @@
 - A ticket progresses through Open, Assigned, In Progress, Resolved, and Closed. Resolution requires notes. Reopening requires a reason and a new resolution deadline, starts a fresh cycle, and keeps prior history.
 - The start of work records the first response. Dashboard averages use each ticket's current cycle. An overdue response or resolution triggers one notification per matching supervisor and cycle.
 - Internal notes require the internal communication grant. A customer communication label describes an interaction that staff recorded. Survey ratings represent recorded feedback on a five-point scale.
+
+## Construction
+
+- Approved progress is the weighted average of approved milestone percentages. A planned dependency normally finishes before successor work begins. A manager can explicitly permit overlap.
+- A separate staff member applies the shared workflow's decision. Pending updates leave recorded progress unchanged. Approved repair evidence closes the defect.
+- Handover requires an allocated unit, scheduled date, completed company checklist, applicable issued documents, cleared defects, approved workflow, and a filed unit acknowledgment. Finance eligibility is checked at submission and completion using the configured threshold and net verified payments.
