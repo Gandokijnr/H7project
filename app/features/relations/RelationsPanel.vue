@@ -452,7 +452,11 @@ function recordSurvey() {
                     : 'Customer communication'
                 }}
                 · {{ new Date(row.occurred_at).toLocaleString() }} ·
-                {{ memberName(members, row.recorded_by) }}
+                {{
+                  row.recorded_by
+                    ? memberName(members, row.recorded_by)
+                    : 'Customer portal'
+                }}
               </p>
               <p class="whitespace-pre-wrap">{{ row.body }}</p>
               <button

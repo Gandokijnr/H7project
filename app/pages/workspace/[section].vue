@@ -13,6 +13,7 @@ import FinancePanel from '~/features/finance/FinancePanel.vue'
 import AdminPanel from '~/features/administration/AdminPanel.vue'
 import RelationsPanel from '~/features/relations/RelationsPanel.vue'
 import ReportingPanel from '~/features/reporting/ReportingPanel.vue'
+import PortalStaffPanel from '~/features/portal/PortalStaffPanel.vue'
 import IntegrationsPanel from '~/features/integrations/IntegrationsPanel.vue'
 import StaffOverviewPanel from '~/features/reporting/StaffOverviewPanel.vue'
 import { adminAccess } from '#shared/validation/administration'
@@ -25,6 +26,12 @@ definePageMeta({ layout: 'workspace', middleware: 'staff' })
 const route = useRoute()
 const { can, global } = usePermissions()
 const panels = {
+  'customer-portal': {
+    title: 'Customer portal administration',
+    component: PortalStaffPanel,
+    allowed: () =>
+      global('portal.manage') || can(...financeAccess, 'relations.view'),
+  },
   integrations: {
     title: 'Integrations',
     component: IntegrationsPanel,

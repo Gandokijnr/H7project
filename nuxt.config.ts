@@ -52,5 +52,7 @@ export default defineNuxtConfig({
     '/api/**': { headers: { 'cache-control': 'no-store' } },
     '/auth/**': { headers: { 'cache-control': 'no-store' } },
     '/workspace/**': { headers: { 'cache-control': 'no-store' } },
+    '/portal': { headers: { 'cache-control': 'private, no-store' } },
+    '/portal/**': { headers: { 'cache-control': 'private, no-store' } },
   },
 })

@@ -129,3 +129,11 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - Connected approved sources and adapters for business email, WhatsApp Cloud, Meta Lead Ads and Google Calendar. Existing operational records and reminders provide the automation inputs.
 - Passed 11 embedded PostgreSQL suites, 26 unit tests and 17 Playwright tests. The live Supabase invitation test was skipped. Provider delivery, retry and cancellation were verified with simulated provider responses.
 - Pending live acceptance includes company credentials, approved templates and recipient consent, scheduler activation and actual delivery checks. Signing notices can accept a signed event for an issued legal agreement from an approved signing provider. Accounting and payroll remain dependent on confirmed interfaces.
+
+## Phase 12
+
+- Added invitation-based customer access, purchases and verified Finance views, issued document release, private uploads, support tickets and feedback, and project updates.
+- Added portal consent and a signed provider completion callback for agreement versions. Hosted signing requires Hall 7's approved provider and relay.
+- Added mobile staff shortcuts and camera capture in the existing construction file upload workflow. The portal does not cache sensitive data for offline use.
+- Passed 12 embedded PostgreSQL suites, 28 unit tests, and 19 Playwright tests. Two independent customer sessions were tested for isolation. The live Supabase invitation test was skipped.
+- Verify real invitations, password recovery, storage transfer and the signing provider in staging using two independent customer accounts. [Phase 12 acceptance guide](client-portal.md)

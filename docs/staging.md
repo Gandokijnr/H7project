@@ -79,3 +79,7 @@ Run the browser journey with separate authorized accounts and verify the actual 
 ## External integrations acceptance
 
 Configure provider test accounts and a scheduled worker in staging, then run the [integration acceptance checklist](integrations.md#staging-acceptance).
+
+## Customer portal and mobile acceptance
+
+Prepare two independent buyer accounts on staging and complete the [portal and staff mobile acceptance guide](client-portal.md#acceptance-tests).

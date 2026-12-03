@@ -137,4 +137,15 @@ test('shows assigned work and keeps administration out of staff navigation', asy
   await page.goto('/workspace/my-work')
   await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
   await expect(page.getByText('Due 2026-12-20')).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  const mobile = page.getByRole('navigation', {
+    name: 'Mobile staff shortcuts',
+  })
+  await expect(mobile).toBeVisible()
+  await expect(navigation).toBeHidden()
+  await mobile.getByRole('link', { name: 'Tasks' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Assigned tasks' }),
+  ).toBeVisible()
 })

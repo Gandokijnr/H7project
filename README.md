@@ -136,3 +136,7 @@ Open **Management reporting** in the staff workspace for the executive summary a
 ## Integrations
 
 Use **Integrations** to configure approved rules, record consent, and review automated delivery and retries. Deploy the Phase 11 migration and configure credentials and a scheduled worker using the [integration setup and acceptance guide](docs/integrations.md).
+
+## Customer portal
+
+Customers sign in at `/portal` after an invitation from staff. Open **Customer portal** in the staff workspace to issue invitations, release documents, and review submitted evidence and support attachments. [Portal setup and acceptance guide](docs/client-portal.md)

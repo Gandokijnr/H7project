@@ -96,3 +96,7 @@ KPI definitions use reviewed calculation codes and a company-configured target a
 ## Phase 11 automation rules
 
 Outbound rules require explicit activation and customer or lead consent for customer-facing channels. Consent and reminder eligibility are rechecked before dispatch. Approved WhatsApp templates and generic document availability notices keep protected documents in their existing private repository. Duplicate website, Meta and WhatsApp leads preserve the existing CRM record and assignment. The approved source can name a default representative. The worker records an unassigned lead if that representative is inactive.
+
+## Phase 12 portal rules
+
+Staff invite the email already on the CRM customer record. Confirmed ownership, an active association and a valid session are required for access. Staff release eligible issued documents explicitly. Receipt and invoice visibility follows Finance status. Evidence uploads enter review and leave balances unchanged. Client Relations handles customer-created cases. Signing consent is tied to the released agreement digest and completion requires a signed provider attestation.

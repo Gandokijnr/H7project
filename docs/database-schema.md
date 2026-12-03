@@ -107,3 +107,7 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 ## Phase 11 integration objects
 
 The private integration tables store event rules, queued jobs, attempts and delivery state, webhook IDs, short-lived intake rate counters, worker heartbeats, and consent evidence references. Lead jobs clear the inbound contact payload after processing. Jobs are unique by channel and event key. Provider webhook IDs are unique per source and delivery callbacks can reconcile before or after the corresponding worker acknowledges a send.
+
+## Phase 12 portal data
+
+Private tables store the CRM customer to Auth UUID binding, issued document releases, signing link and evidence state, support policy, and upload metadata. Client Relations tickets, messages and survey responses record customer origin without assigning a fictitious staff user. Finance purchase, installment, receipt and verified payment tables remain authoritative.

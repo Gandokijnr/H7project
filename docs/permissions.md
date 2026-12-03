@@ -92,3 +92,7 @@ Grant these capabilities at global scope. System Administrators receive them thr
 ## Phase 11 integration permissions
 
 The global `integrations.manage` grant allows authorized staff to manage rules and consent and view redacted job history. It grants neither provider credentials nor access to request bodies. The worker and webhook RPCs are service-role only. Provider callbacks require raw-body signature verification. External intake uses independently scoped signing credentials and an authenticated source-based rate limit.
+
+## Phase 12 portal permissions
+
+The global `portal.manage` grant authorizes invitation, access control, document release, signing setup and portal support deadlines. The portal projection resolves ownership from the authenticated Auth UUID and current CRM association, so customer API requests carry no selectable owner. Staff submission review follows the existing Finance and Client Relations grants. Private attachments require role or owner checks before a short-lived download is issued.

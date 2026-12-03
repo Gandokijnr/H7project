@@ -78,3 +78,7 @@
 ## Phase 11 integration decisions
 
 Use the existing Auth SMTP path for invitation and password messaging. Use durable jobs for business delivery through Resend, official Meta APIs and Google Calendar. Resend sends share the job ID as an idempotency key within the provider window. Ambiguous WhatsApp sends are held for reconciliation. Calendar IDs are deterministic across changes to the same record. Keep accounting and payroll interfaces pending company confirmation.
+
+## Phase 12 portal decisions
+
+Keep staff and customer sessions separate in the browser and share the existing Auth provider and business data. Use explicit, customer-owned projections instead of widening internal table RLS. Store customer evidence outside Finance payment transactions until staff enter the existing verification flow. Provide mobile-first navigation and camera capture within the existing web app. Keep confidential data out of offline caches.

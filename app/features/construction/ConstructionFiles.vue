@@ -20,6 +20,7 @@ const props = defineProps<{
 const { can } = usePermissions()
 const { busy, feedback, run } = useOperation()
 const picker = ref<HTMLInputElement>()
+const camera = ref<HTMLInputElement>()
 const category = ref<(typeof constructionFileTypes)[number]>('architecture')
 const unitId = ref('')
 const previous = ref('')
@@ -62,7 +63,7 @@ async function verifyFile(file: File) {
 
 function upload() {
   return run(async () => {
-    const file = picker.value?.files?.[0]
+    const file = camera.value?.files?.[0] ?? picker.value?.files?.[0]
     if (
       !file ||
       !fileMimeTypes.some((type) => type === file.type) ||
@@ -159,6 +160,7 @@ function upload() {
     progress.value = undefined
     previous.value = ''
     if (picker.value) picker.value.value = ''
+    if (camera.value) camera.value.value = ''
     await props.refresh()
   }, 'Construction file uploaded.')
 }
@@ -227,7 +229,15 @@ function revise(row: ConstructionFile) {
           ref="picker"
           type="file"
           accept=".pdf,.png,.jpg,.jpeg,.webp"
-          required
+          @change="camera && (camera.value = '')"
+      /></label>
+      <label v-if="category === 'site_photo'" class="lg:hidden"
+        >Take a site photo<input
+          ref="camera"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          @change="picker && (picker.value = '')"
       /></label>
       <p v-if="previous" class="text-sm">
         Replacing {{ files.find((row) => row.id === previous)?.name }}

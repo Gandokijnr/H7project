@@ -77,3 +77,7 @@ The Nitro API at `GET /api/v1/reporting` validates dates, identifiers, report se
 ## Phase 11 integrations
 
 Business transactions queue references to committed operational events in PostgreSQL. A scheduled Nitro worker claims batches with expiring leases and sends through provider adapters after commit. The existing in-app notification rows feed reminders, and external captures reuse the Sales leads, assignment notification and audit infrastructure. Providers never receive direct database access. [Integration setup and API contract](integrations.md)
+
+## Phase 12 customer portal
+
+The portal uses the shared Supabase Auth project with a separate browser session storage key. The server authenticates the session and confirms an active customer association. Database functions return customer-specific projections with fixed columns and authoritative CRM ownership checks. They leave the existing staff RLS policies intact. Customer writes use explicit command functions for Client Relations, payment evidence intake, document consent and staff administration.

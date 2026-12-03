@@ -3,8 +3,7 @@
   <body>
     <h1>Reset your Hall 7 ERP password</h1>
     <p>
-      <a
-        href="{{ .SiteURL }}/auth/password#type=recovery&amp;token_hash={{ .TokenHash }}"
+      <a href="{{ .RedirectTo }}#type=recovery&amp;token_hash={{ .TokenHash }}"
         >Set a new password</a
       >
     </p>

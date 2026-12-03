@@ -41,7 +41,7 @@ export interface RelationsCommunication {
   visibility: 'internal' | 'customer'
   body: string
   occurred_at: string
-  recorded_by: string
+  recorded_by: string | null
   document_id: string | null
   category_id: string | null
 }

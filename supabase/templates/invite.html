@@ -2,12 +2,9 @@
 <html lang="en">
   <body>
     <h1>Hall 7 ERP invitation</h1>
+    <p>Use your invitation to set a password and activate your account.</p>
     <p>
-      Use your invitation to set a password and activate your staff account.
-    </p>
-    <p>
-      <a
-        href="{{ .SiteURL }}/auth/password#type=invite&amp;token_hash={{ .TokenHash }}"
+      <a href="{{ .RedirectTo }}#type=invite&amp;token_hash={{ .TokenHash }}"
         >Accept invitation</a
       >
     </p>
