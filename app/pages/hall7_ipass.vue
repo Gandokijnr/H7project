@@ -17,6 +17,30 @@ const loading = ref(true)
 const complete = ref(false)
 const message = ref('')
 
+function getErrorMessage(error: unknown) {
+  if (typeof error === 'object' && error !== null && 'data' in error) {
+    const response = error.data
+    if (
+      typeof response === 'object' &&
+      response !== null &&
+      'error' in response
+    ) {
+      const failure = response.error
+      if (
+        typeof failure === 'object' &&
+        failure !== null &&
+        'message' in failure &&
+        typeof failure.message === 'string'
+      ) {
+        return failure.message
+      }
+    }
+  }
+  return error instanceof Error
+    ? error.message
+    : 'Administrator registration failed.'
+}
+
 onMounted(async () => {
   try {
     const response = await $fetch<ApiSuccess<BootstrapStatus>>(
@@ -57,10 +81,7 @@ async function submit() {
     message.value =
       'The first administrator account is ready. Sign in to invite staff.'
   } catch (error) {
-    message.value =
-      error instanceof Error
-        ? error.message
-        : 'Administrator registration failed.'
+    message.value = getErrorMessage(error)
   } finally {
     busy.value = false
     setupCode.value = ''

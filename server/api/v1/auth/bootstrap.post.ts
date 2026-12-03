@@ -32,6 +32,22 @@ export default apiHandler('auth.bootstrap', async (event) => {
   }
 
   const { admin } = createSupabaseAdmin(event)
+  const { data: systemRoles, error: roleLookupError } = await admin
+    .from('roles')
+    .select('id')
+    .eq('system_role', true)
+  if (roleLookupError) {
+    if (
+      roleLookupError.code === '42P01' ||
+      roleLookupError.code === '42703' ||
+      roleLookupError.code === 'PGRST205'
+    ) {
+      throw new ApiError('BOOTSTRAP_NOT_READY')
+    }
+    throw new ApiError('UNAVAILABLE')
+  }
+  if (systemRoles.length !== 1) throw new ApiError('BOOTSTRAP_NOT_READY')
+
   if (!databaseResult(await admin.rpc('erp_admin_bootstrap_available')))
     throw new ApiError('CONFLICT')
 
@@ -43,16 +59,28 @@ export default apiHandler('auth.bootstrap', async (event) => {
   })
   if (error) {
     if (error.code === 'email_exists' || error.code === 'user_already_exists')
-      throw new ApiError('CONFLICT')
+      throw new ApiError('AUTH_ACCOUNT_EXISTS')
     throw new ApiError('UNAVAILABLE')
   }
   if (!data.user) throw new ApiError('UNAVAILABLE')
 
-  databaseResult(
-    await admin.rpc('erp_bootstrap_administrator', {
-      email_address: email,
-      staff_name: input.displayName,
-    }),
-  )
+  const bootstrap = await admin.rpc('erp_bootstrap_administrator', {
+    email_address: email,
+    staff_name: input.displayName,
+  })
+  if (bootstrap.error) {
+    const { error: cleanupError } = await admin.auth.admin.deleteUser(
+      data.user.id,
+    )
+    if (cleanupError) throw new ApiError('BOOTSTRAP_CLEANUP_FAILED')
+    if (
+      bootstrap.error.code === '23503' ||
+      bootstrap.error.code === '42P01' ||
+      bootstrap.error.code === '42883'
+    ) {
+      throw new ApiError('BOOTSTRAP_NOT_READY')
+    }
+    databaseResult(bootstrap)
+  }
   return { registered: true }
 })

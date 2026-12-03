@@ -20,6 +20,21 @@ const errors = {
     status: 409,
     message: 'The operation conflicts with the current state.',
   },
+  AUTH_ACCOUNT_EXISTS: {
+    status: 409,
+    message:
+      'An Auth account already exists for this email. Use the existing account and run the administrator bootstrap SQL to grant its role.',
+  },
+  BOOTSTRAP_NOT_READY: {
+    status: 503,
+    message:
+      'Administrator setup is not ready. Apply the pending Hall 7 ERP database migrations, then try again.',
+  },
+  BOOTSTRAP_CLEANUP_FAILED: {
+    status: 503,
+    message:
+      'Administrator setup failed and its temporary Auth account could not be removed. Contact an operator before retrying.',
+  },
   UNAVAILABLE: { status: 503, message: 'A required service is unavailable.' },
   INTERNAL_ERROR: { status: 500, message: 'An unexpected error occurred.' },
 } as const
