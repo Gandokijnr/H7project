@@ -56,7 +56,6 @@ describe('runtime configuration', () => {
       }),
     ).toThrow()
   })
-
 })
 
 describe('shared validation', () => {
@@ -75,5 +74,4 @@ describe('shared validation', () => {
       'Invalid request input.',
     )
   })
-
 })

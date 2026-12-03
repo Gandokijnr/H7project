@@ -70,10 +70,7 @@ async function submit() {
       password: password.value,
       options: {
         data: { display_name: displayName.value.trim() },
-        emailRedirectTo: new URL(
-          '/auth/password',
-          window.location.origin,
-        ).href,
+        emailRedirectTo: new URL('/auth/password', window.location.origin).href,
       },
     })
     if (error) throw error
@@ -94,7 +91,9 @@ async function submit() {
     <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
       Hall 7 ERP
     </p>
-    <h1 class="mb-3 text-3xl font-semibold">Register the first administrator</h1>
+    <h1 class="mb-3 text-3xl font-semibold">
+      Register the first administrator
+    </h1>
     <p class="mb-6 text-muted">
       The first person to confirm their email and complete registration becomes
       the administrator. Later accounts need an invitation from staff.
@@ -109,7 +108,8 @@ async function submit() {
       </template>
       <template v-else-if="!setup.enabled">
         <p role="status">
-          First-administrator registration is not configured for this deployment.
+          First-administrator registration is not configured for this
+          deployment.
         </p>
       </template>
       <template v-else-if="!setup.available">

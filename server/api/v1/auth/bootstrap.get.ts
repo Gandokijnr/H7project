@@ -15,9 +15,7 @@ export default apiHandler('auth.bootstrap.status', async (event) => {
     .eq('system_role', true)
   if (
     roleLookupError &&
-    ['42P01', '42703', 'PGRST204', 'PGRST205'].includes(
-      roleLookupError.code,
-    )
+    ['42P01', '42703', 'PGRST204', 'PGRST205'].includes(roleLookupError.code)
   )
     throw new ApiError('BOOTSTRAP_NOT_READY')
   if (roleLookupError) throw new ApiError('UNAVAILABLE')
