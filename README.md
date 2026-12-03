@@ -126,3 +126,9 @@ Open an existing project and choose **Construction**. Configure its published ap
 Open **Human Resources** for scoped employee records, leave, onboarding and exit, policies, development, and attendance. Use **Policies → HR configuration** to select published workflows and configure leave types and checklists. Enter Hall 7's approved entitlements and attendance methods before use. Follow the [HR staging checks](docs/staging.md) before rollout.
 
 If the SQL Editor reports a duplicate `hr.view` permission, check whether the HR schema is already present before rerunning a migration. The permission and System administrator grant seeds tolerate existing records. Apply only missing migrations. For a project managed through the Supabase CLI, check the remote migration history before pushing.
+
+## Management reporting
+
+Open **Management reporting** in the staff workspace for the executive summary and departmental reports. Choose a period, then apply any project, department, staff, property type or payment status filters. The report displays an equally long preceding period for dated measures and an update time for current snapshots. PDF, CSV and Excel downloads require a separate export permission.
+
+**My work** shows a signed-in employee’s own task deadlines, approval queue, notifications, assigned leads and tickets, and approved personal KPI results when available. Reporting uses the existing operational access rules. Deploy the migrations in filename order, including `20261203140000_management_reporting.sql`, before enabling Phase 10 on staging.

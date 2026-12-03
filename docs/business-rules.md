@@ -70,3 +70,25 @@
 - Checklist completion requires the relevant filed document or acknowledged policy where the item calls for it. Available policy text is published with an effective date and acknowledgment is recorded against its exact version.
 - Exit completion requires the approved workflow, due effective date, and checklist clearance. An authorized operator can file an interview record. Linked account deactivation uses the existing staff checks.
 - Attendance starts with a company-approved recording method and policy reference. Performance feedback comes from the employee. A named reviewer submits assessment outcomes for approval.
+
+## Phase 10 reporting calculations
+
+| Measure                                       | Calculation and date basis                                                                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Active developments and inventory             | Current active project count and visible unit counts by current status. The total includes unavailable units.                                                              |
+| Leads acquired and conversion                 | Non-merged leads by creation date. A conversion is a currently linked customer. The rate divides converted leads by all leads in the same cohort.                          |
+| Weighted revenue forecast                     | Estimated transaction value multiplied by the current configured stage probability for open leads in the acquisition cohort. Payment and disqualified stages are excluded. |
+| Active contracted value                       | Agreed price less approved discount for currently active purchases, grouped by purchase date.                                                                              |
+| Net verified collections                      | Verified payments less verified refunds and reversals, grouped by transaction date. A status filter can restrict the transactions in scope.                                |
+| Outstanding balances and overdue installments | Current amounts from Finance’s authoritative balance views. Purchase dates and payment status do not restrict these current balances.                                      |
+| Construction                                  | Current progress weighted by milestone weights. A milestone is delayed if it has no actual finish and its planned finish is before today.                                  |
+| Client complaints                             | Complaint intake by creation date and current open complaint queue. A department filter follows the ticket’s assigned department.                                          |
+| Employee KPIs                                 | Approved employee KPI reviews with an actual and target, grouped by period end. The rate is the share with actual at least target.                                         |
+| Task performance                              | Task completion uses non-archived tasks created in the period and their current completion status. Department workloads count currently open and overdue tasks.            |
+| Document issuance                             | Count of documents with an issue timestamp in the period. Pending Legal and Document Control measures are current queues.                                                  |
+
+All period boundaries use Africa/Lagos and include both selected dates. The immediately preceding comparison contains the same number of days. A missing comparison for a current snapshot means there is no historical snapshot. Dated cohorts use present-day record states where noted. This means a prior cohort’s conversion, active contracted value, or forecast can change as operations update.
+
+Staff filters follow the responsible person on each metric, such as project manager, sales representative, author, owner, task assignee or approver. Finance uses the purchase’s sales representative. A property type filter requires a matching category or linked unit and excludes work queues without a type relationship. HR measures are available without project or property type restrictions. Payment status applies to payment transactions only.
+
+KPI definitions use reviewed calculation codes and a company-configured target and direction. Compare the actual with the target using the configured direction. Evaluation requires the exact department and dates with other filters cleared. A calculation with no observation or insufficient department-wide operational access shows **No data**.

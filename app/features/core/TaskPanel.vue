@@ -19,6 +19,7 @@ import {
 import MemberSelect from './MemberSelect.vue'
 
 defineProps<{ section: string }>()
+const route = useRoute()
 const session = useStaffSession()
 const { can } = usePermissions()
 const { busy, feedback, run } = useOperation()
@@ -65,14 +66,27 @@ async function load() {
       list('references'),
     ])
 }
-onMounted(() => run(load))
+onMounted(() =>
+  run(async () => {
+    await load()
+    const requested = route.query.task
+    if (
+      typeof requested === 'string' &&
+      tasks.value.some((task) => task.id === requested)
+    ) {
+      showAll.value = true
+      await selectTask(requested)
+    }
+  }),
+)
 
+async function selectTask(id: string) {
+  comments.value = await list('comments', id)
+  selected.value = id
+  comment.value = ''
+}
 function inspect(id: string) {
-  return run(async () => {
-    comments.value = await list('comments', id)
-    selected.value = id
-    comment.value = ''
-  })
+  return run(() => selectTask(id))
 }
 function resetEditor() {
   editing.value = false

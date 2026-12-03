@@ -6,7 +6,9 @@ insert into auth.users(id,email,email_confirmed_at) values
 insert into auth.sessions(id,user_id,created_at)
 select ('f9000000-0000-4000-8000-'||right(id::text,12))::uuid,id,clock_timestamp()
 from auth.users where email in ('finance-admin@example.test','finance-verifier@example.test','finance-sales@example.test');
-insert into public.staff_profiles(id,display_name) select id,email from auth.users
+insert into public.staff_profiles(id,display_name,department_id)
+select id,email,case when email='finance-verifier@example.test'
+  then (select id from public.departments where name='Finance') end from auth.users
 where email in ('finance-admin@example.test','finance-verifier@example.test','finance-sales@example.test');
 insert into public.role_assignments(role_id,staff_id,scope)
 values ('00000000-0000-4000-8000-000000000001','f8000000-0000-4000-8000-000000000001','global');
@@ -32,7 +34,7 @@ declare
  purchase_key uuid; purchase_two uuid; verifier_role uuid; sales_role uuid; workflow_key uuid; slot uuid;
  invoice_key uuid; current_payment uuid; first_pay uuid; second_pay uuid; overpay uuid; file jsonb;
  draft jsonb; paid jsonb; unit_payload jsonb; scenario record; check_purchase uuid;
- expected_net numeric;
+ expected_net numeric; rollup jsonb; finance_department uuid; kpi_id uuid; finance_task uuid;
 begin
  perform set_config('request.jwt.claims',admin_claims,true);
  select id into project_key from public.projects where reference='CAPE';
@@ -169,12 +171,68 @@ begin
  assert (select stage from public.sales_leads where id=lead_key)='payment';
  assert (public.finance_dashboard(project_key,today,today)->>'collected')::numeric=700;
  assert (public.finance_dashboard(project_key,today-2,today)->>'contracted')::numeric=1500;
+ select id into finance_department from public.departments where name='Finance';
+ finance_task:=public.erp_execute('task.create',jsonb_build_object('title','Review collections',
+   'assigneeId',verifier,'priority','normal','dueOn',today+1));
+ rollup:=public.management_report(today-2,today,project_key,finance_department,sales_actor,type_key);
+ assert (rollup->>'previousFrom')::date=today-5;
+ assert (rollup->>'previousTo')::date=today-3;
+ assert (select (m->>'current')::numeric=1500 and (m->>'previous')::numeric=0
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='contracted');
+ assert (select (m->>'current')::numeric=700
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='collections');
+ assert (select (m->>'current')::numeric=800 and m->>'previous' is null
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='outstanding');
+ assert not exists(select 1 from jsonb_array_elements(rollup->'metrics') m where m->>'code'='leads');
+ rollup:=public.management_report(today,today,project_key,finance_department,sales_actor,type_key,'rejected');
+ assert (select (m->>'current')::numeric=2
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='payment_count');
+ assert (select (m->>'current')::numeric=0
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='collections');
+ kpi_id:=public.save_reporting_kpi(jsonb_build_object('name','Collections target',
+   'description','Net cash receipts for the reporting period','metric','collections','target','650',
+   'direction','at_least','departmentId',finance_department,'from',today,'to',today));
+ rollup:=public.management_report(today,today,department_key=>finance_department);
+ assert (select k->>'status'='met' and (k->>'actual')::numeric=700
+   from jsonb_array_elements(rollup->'kpis') k where (k->>'id')::uuid=kpi_id);
+ rollup:=public.management_report(today,today,report_section=>'Finance');
+ assert exists(select 1 from jsonb_array_elements(rollup->'work') t where (t->>'id')::uuid=finance_task);
+ begin
+   perform public.management_report(today,today-1);
+   raise exception 'Reversed reporting period admitted';
+ exception when invalid_parameter_value then null;
+ end;
+ rollup:=public.management_report(today,today,project_key);
+ assert (select (m->>'current')::numeric=1
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='conversions');
+ assert (select (m->>'current')::numeric=2
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='units');
+ verifier_role:=public.erp_execute('role.save',
+   '{"name":"Reporting test viewer","permissions":["reporting.view"]}');
+ perform public.erp_execute('role.assign',jsonb_build_object('roleId',verifier_role,'staffId',sales_actor,'scope','global'));
  perform public.finance_execute('receipt.reissue',jsonb_build_object('id',first_pay,'reason','Customer copy replaced'));
  assert (select count(*) from public.finance_receipts where payment_id=first_pay)=2;
  begin
    perform public.finance_execute('receipt.reissue',jsonb_build_object('id',second_pay,'reason','Reversed original'));
    raise exception 'Reversed payment received a fresh receipt';
  exception when check_violation then null;
+ end;
+ perform set_config('request.jwt.claims',sales_claims,true);
+ rollup:=public.management_report(today,today,project_key);
+ assert not exists(select 1 from jsonb_array_elements(rollup->'metrics') m where m->>'section'='Finance');
+ assert (select (m->>'current')::numeric=1
+   from jsonb_array_elements(rollup->'metrics') m where m->>'code'='leads');
+ assert public.management_report(today,today,report_section=>'Finance')->'work'='[]'::jsonb;
+ begin
+   perform public.save_reporting_kpi('{}');
+   raise exception 'Read-only report user changed KPI definitions';
+ exception when insufficient_privilege then null;
+ end;
+ perform set_config('request.jwt.claims',verifier_claims,true);
+ begin
+   perform public.management_report(today,today);
+   raise exception 'Report admitted without reporting.view';
+ exception when insufficient_privilege then null;
  end;
  perform set_config('request.jwt.claims',sales_claims,true);
  assert not exists(select 1 from public.finance_balances where id=purchase_key);

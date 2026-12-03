@@ -67,3 +67,10 @@
 - Reserve pending leave in a database transaction and require an explicit annual entitlement. Preserve the day-count basis of each application.
 - Pin policy acknowledgments to immutable versions and use the existing staff account deactivation command at the end of an approved exit.
 - Reuse shared task and approval services for development reviews. Require a configured policy reference before recording attendance. Defer payroll integration until its provider is confirmed.
+
+## Phase 10 reporting decisions
+
+- Query the operational modules under their existing RLS policies for both the screen and downloads. Keep the calculation definitions in the reporting module and use PostgreSQL numeric values for amounts.
+- Compare equal-length reporting periods for dated measures. Show the evaluation timestamp for current balances, queues and stock. A historical snapshot can be a separate feature if Hall 7 later needs point-in-time reporting.
+- Give KPI definitions named calculations and decimal targets. Derive actuals during reporting to keep values synchronized with the source records.
+- Generate standard XLSX workbooks and use literal cells for text. When amounts exceed Excel’s 15-digit numeric precision, export them as text to preserve the source value.

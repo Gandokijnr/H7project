@@ -78,3 +78,13 @@ Pending parallel approvers use the same workflow permissions and scope as sequen
 - `hr.discipline` is required along with explicit case assignment or authorship to view a disciplinary record and its evidence. The named reviewer applies the approved workflow outcome.
 - `hr.finalize` controls post-approval finalization. An active ERP account link or deactivation also requires the existing `staff.manage` grant. Exit completion invalidates old sessions through the existing staff command.
 - Assigned reviewers can view their development records. Confidential HR staff can view records in scope. Employees can give feedback on open performance reviews and see approved outcomes.
+
+## Phase 10 reporting permissions
+
+| Permission         | Effect                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `reporting.view`   | Open Management reporting and read reporting KPI definitions.                        |
+| `reporting.export` | Download data visible to the caller as PDF, CSV or Excel. Requires `reporting.view`. |
+| `reporting.manage` | Create or edit department KPI definitions. Requires `reporting.view`.                |
+
+Grant these capabilities at global scope. System Administrators receive them through the migration. Operational grants still determine which source rows an employee can include in a report. A global reporting grant alone provides no access to protected Finance, CRM, HR, Administration or project records. KPI results that represent an entire department require operational access at that department or global scope. **My work** is available to active staff and reads only their assigned work or own employee data using the existing RLS policies. Dashboard and download responses are private and uncached.

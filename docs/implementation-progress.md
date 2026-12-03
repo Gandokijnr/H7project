@@ -113,3 +113,12 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - The HR lifecycle tests verify employees without logins, policy acknowledgment, document-backed onboarding, scoped confidentiality, leave reservation and overlap rules, and account deactivation with an existing session.
 - The build, type checking, lint, 10 PostgreSQL suites, 17 unit tests, and 14 Playwright tests passed. The browser test requiring live Supabase and test mailboxes was skipped.
 - Payroll integration is pending Hall 7's provider and approved integration details. Hosted HR acceptance remains pending and requires company-approved entitlements, workflows, templates, and attendance methods.
+
+## Phase 10
+
+- Added an executive report, eight departmental reports, a personal work dashboard, and configurable KPI targets with audited changes.
+- Added comparison periods, scoped filters, report freshness, and authorized PDF, CSV and Excel downloads driven by the same reporting query.
+- Extended the Finance database regression to reconcile contracted values, collections after refunds and reversals, current balances, transaction statuses, Sales conversion and unit counts. It also checks report grants, cross-module access and KPI evaluation.
+- All ten embedded PostgreSQL suites, 22 unit tests, and 16 browser tests passed. The browser suite skipped the staff invitation test that requires live Supabase and test mailboxes.
+- In the embedded PostgreSQL benchmark with 5,000 synthetic leads and 2,000 tasks, five runs of a month-long executive report took 358–572 ms. A one-day project report took 18–47 ms. These measurements cover database execution and synthetic data.
+- Hosted stakeholder reconciliation remains pending. Apply the Phase 10 migration to staging and compare the report against the source dashboards with the same permissions and date basis. Run performance checks with representative staged record volumes.

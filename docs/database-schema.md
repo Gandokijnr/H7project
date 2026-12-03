@@ -95,3 +95,11 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 - `admin_documents` preserves the source version, linked records, rendered body, immutable reference, author, issue details, approval and archive status.
 - `admin_allocation_rules` stores explicit per-project thresholds, KYC requirements, and an optional approval workflow. `admin_allocations` references the existing Finance purchase and Stock allocation. `admin_handovers` records administrative status.
 - `erp_mvp_ready()` confirms availability of the MVP schema through Supabase. The app readiness endpoint uses it from Phase 5.
+
+## Phase 10 reporting objects
+
+- `reporting_department_sources` links module attribution to stable department IDs. Sales, Finance and Administration use the IDs configured by their operational modules. Legal and Document Control use the matching department at migration time.
+- `reporting_kpis` stores the name, description, approved calculation identifier, decimal target, direction, department, and inclusive reporting period. A department cannot reuse a KPI name within the same period. The actual and status are computed from operational records each time the exact department period is selected.
+- `management_report(date,date,uuid,uuid,uuid,uuid,text,text)` is a security-invoker reporting function. It returns dated and snapshot metrics, actionable department tasks, workloads and KPI results. Amounts and KPI targets are returned as decimal strings.
+- `save_reporting_kpi(jsonb)` enforces the management permission and records changes through the centralized audit function. Authenticated roles have read access through RLS and save through that RPC.
+- Date indexes cover lead acquisitions, Finance purchases and payments, tickets and department task creation. Existing project, assignment and purchase indexes remain in use.

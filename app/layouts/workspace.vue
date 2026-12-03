@@ -17,6 +17,12 @@ onMounted(() => {
 const message = ref('')
 const links = computed(() =>
   [
+    { slug: 'my-work', label: 'My work', visible: true },
+    {
+      slug: 'reporting',
+      label: 'Management reporting',
+      visible: global('reporting.view'),
+    },
     { slug: 'tasks', label: 'Assigned tasks', visible: true },
     { slug: 'hr', label: 'Human Resources', visible: true },
     { slug: 'approvals', label: 'Approval inbox', visible: true },

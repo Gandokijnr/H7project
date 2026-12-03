@@ -12,6 +12,8 @@ import SalesPanel from '~/features/sales/SalesPanel.vue'
 import FinancePanel from '~/features/finance/FinancePanel.vue'
 import AdminPanel from '~/features/administration/AdminPanel.vue'
 import RelationsPanel from '~/features/relations/RelationsPanel.vue'
+import ReportingPanel from '~/features/reporting/ReportingPanel.vue'
+import StaffOverviewPanel from '~/features/reporting/StaffOverviewPanel.vue'
 import { adminAccess } from '#shared/validation/administration'
 import { financeAccess } from '#shared/validation/finance'
 import { salesAccess } from '#shared/validation/sales'
@@ -22,6 +24,16 @@ definePageMeta({ layout: 'workspace', middleware: 'staff' })
 const route = useRoute()
 const { can, global } = usePermissions()
 const panels = {
+  reporting: {
+    title: 'Management reporting',
+    component: ReportingPanel,
+    allowed: () => global('reporting.view'),
+  },
+  'my-work': {
+    title: 'My work',
+    component: StaffOverviewPanel,
+    allowed: () => true,
+  },
   hr: { title: 'Human Resources', component: HrPanel, allowed: () => true },
   'client-relations': {
     title: 'Client Relations',
@@ -107,6 +119,16 @@ const panels = {
   },
 }
 const section = computed(() => String(route.params.section))
+const departmentalReports: Record<string, string> = {
+  hr: 'Human Resources',
+  'client-relations': 'Client Relations',
+  administration: 'Administration',
+  finance: 'Finance',
+  sales: 'Marketing and Sales',
+  projects: 'Projects',
+  approvals: 'Legal',
+}
+const departmentReport = computed(() => departmentalReports[section.value])
 const panel = computed(() =>
   Object.hasOwn(panels, section.value)
     ? panels[section.value as keyof typeof panels]
@@ -122,6 +144,26 @@ useHead(() => ({
     <h1 class="mb-7 text-3xl font-semibold tracking-tight sm:text-4xl">
       {{ panel?.title ?? 'Page unavailable' }}
     </h1>
+    <div
+      v-if="panel?.allowed() && departmentReport && global('reporting.view')"
+      class="mb-4 flex flex-wrap gap-4 text-sm text-emerald-800 underline"
+    >
+      <NuxtLink
+        :to="{
+          path: '/workspace/reporting',
+          query: { report: departmentReport },
+        }"
+        >{{ departmentReport }} report</NuxtLink
+      >
+      <NuxtLink
+        v-if="section === 'administration'"
+        :to="{
+          path: '/workspace/reporting',
+          query: { report: 'Document Control' },
+        }"
+        >Document Control report</NuxtLink
+      >
+    </div>
     <component
       :is="panel.component"
       v-if="panel?.allowed()"

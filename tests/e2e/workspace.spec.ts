@@ -67,6 +67,18 @@ test('shows assigned work and keeps administration out of staff navigation', asy
       case '/api/v1/core/comments':
         data = []
         break
+      case '/api/v1/reporting/me':
+        data = {
+          tasks: [
+            { id: taskId, title: 'Review site notes', due_on: '2026-12-20' },
+          ],
+          approvals: [],
+          notifications: [],
+          leads: [],
+          tickets: [],
+          kpis: [],
+        }
+        break
       case '/api/v1/core/commands/task.status':
         expect(route.request().postDataJSON()).toEqual({
           id: taskId,
@@ -122,4 +134,7 @@ test('shows assigned work and keeps administration out of staff navigation', asy
   await page.getByRole('link', { name: 'Notifications' }).click()
   await page.getByRole('button', { name: 'Mark as read' }).click()
   await expect(page.getByText('Read', { exact: true })).toBeVisible()
+  await page.goto('/workspace/my-work')
+  await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
+  await expect(page.getByText('Due 2026-12-20')).toBeVisible()
 })

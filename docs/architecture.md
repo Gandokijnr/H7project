@@ -67,3 +67,9 @@ Handover reuses the Administration handover, inventory allocation, and Finance b
 HR employee records link optionally to staff login accounts. Scoped database commands use the existing workflow engine and private Storage. Employee contacts, disciplinary cases, and exit interviews have independent access policies. Exit completion calls the existing staff-account command so department head cleanup and session invalidation apply.
 
 Probation, performance, KPI, and training use typed review records tied to published templates, shared tasks, and approval history. Attendance records store the configured method, date, outcome, and responsible staff member. Payroll remains an external integration once Hall 7 confirms its provider.
+
+## Phase 10 management reporting
+
+The Nitro API at `GET /api/v1/reporting` validates dates, identifiers, report section and output format. It calls `management_report` with the staff session, so the reporting aggregates execute under the caller’s existing operational RLS policies. Department reports are projections of the same executive dataset. PDF uses the existing document renderer. CSV and Excel use the same numeric strings and reporting rows returned by the database.
+
+`GET /api/v1/reporting/me` reads assigned operational work, the shared approval inbox and authorized employee KPI results. Lists are capped at ten rows per category, with workspace links for the full queues. No operational or report snapshots are cached. Requests read fresh records, and the database supplies a common evaluation timestamp for the management report. Supporting indexes cover report dates and department work. Review query plans with representative production volumes before applying cache or materialized-view strategies.
