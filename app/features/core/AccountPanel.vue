@@ -46,7 +46,8 @@ const noticeLabels = {
   task_assigned: 'Task assigned',
 }
 function noticeDestination(kind: keyof typeof noticeLabels, hasTask: boolean) {
-  if (kind === 'hr_review_reminder') return { path: '/workspace/hr', label: 'Open Human Resources' }
+  if (kind === 'hr_review_reminder')
+    return { path: '/workspace/hr', label: 'Open Human Resources' }
   if (kind === 'relations_escalation')
     return {
       path: '/workspace/client-relations',

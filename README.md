@@ -120,3 +120,9 @@ Open **Client Relations** to review customer communications, manage requests and
 ## Construction
 
 Open an existing project and choose **Construction**. Configure its published approval workflow, initialize the standard stages, and set milestone weights. Use **Files** for private resumable uploads. The [staging runbook](docs/staging.md) covers upload verification and the handover checks.
+
+## Human Resources
+
+Open **Human Resources** for scoped employee records, leave, onboarding and exit, policies, development, and attendance. Use **Policies → HR configuration** to select published workflows and configure leave types and checklists. Enter Hall 7's approved entitlements and attendance methods before use. Follow the [HR staging checks](docs/staging.md) before rollout.
+
+If the SQL Editor reports a duplicate `hr.view` permission, check whether the HR schema is already present before rerunning a migration. The permission and System administrator grant seeds tolerate existing records. Apply only missing migrations. For a project managed through the Supabase CLI, check the remote migration history before pushing.

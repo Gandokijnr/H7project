@@ -105,3 +105,11 @@ The [staging runbook](staging.md), environment template, and read-only smoke com
 - Extended the project file repository with private resumable uploads, version links, and validation. The construction bucket accepts PDF and supported image files up to 50 MiB, subject to the hosted project limit.
 - Extended Administration handovers with a company-configured readiness policy, independent approval, filed acknowledgment, and transactional inventory completion. Tests verify that handover leaves the Finance balance unchanged.
 - The database tests cover weighted progress, dependency cycles, approval, repair closure, private file revision finalization, and authorized handover. Hosted resumable transfer and stakeholder acceptance remain pending.
+
+## Phase 9
+
+- Part A added the employee database, onboarding, leave, disciplinary cases, exit, and company policies. The Part A database tests passed before work began on Part B.
+- Part B added probation, configured attendance, performance reviews, employee and department KPI evaluations, training, and the HR dashboard. The combined HR suite verifies review outcomes, employee feedback confidentiality, attendance scopes, and an expiry reminder.
+- The HR lifecycle tests verify employees without logins, policy acknowledgment, document-backed onboarding, scoped confidentiality, leave reservation and overlap rules, and account deactivation with an existing session.
+- The build, type checking, lint, 10 PostgreSQL suites, 17 unit tests, and 14 Playwright tests passed. The browser test requiring live Supabase and test mailboxes was skipped.
+- Payroll integration is pending Hall 7's provider and approved integration details. Hosted HR acceptance remains pending and requires company-approved entitlements, workflows, templates, and attendance methods.

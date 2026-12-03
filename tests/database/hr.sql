@@ -27,6 +27,7 @@ declare
  department uuid; employee uuid; no_login uuid; role_key uuid; version_key uuid; approval uuid; leave_type uuid; leave_key uuid;
  category uuid; policy uuid; policy_version uuid; checklist uuid; process_key uuid; case_key uuid; item_key uuid; file_key uuid;
  upload jsonb; employee_data jsonb;
+ template_key uuid; evaluation uuid; development_data jsonb; attendance_method uuid;
 begin
  perform set_config('request.jwt.claims',owner_claims,true);
  select id into department from public.departments where name='Human Resources';
@@ -51,6 +52,11 @@ begin
  begin
    perform public.hr_execute('leave.apply',jsonb_build_object('employeeId',employee,'leaveTypeId',leave_type,'startsOn','2026-12-07','endsOn','2026-12-08'));
    raise exception 'Leave overlap admitted';
+ exception when check_violation then null;
+ end;
+ begin
+   perform public.hr_execute('leave.apply',jsonb_build_object('employeeId',employee,'leaveTypeId',leave_type,'startsOn','2026-12-14','endsOn','2026-12-18'));
+   raise exception 'Leave exceeded annual entitlement';
  exception when check_violation then null;
  end;
  assert not exists(select 1 from public.hr_employee_private where employee_id=employee);
@@ -98,6 +104,7 @@ begin
  assert exists(select 1 from public.hr_employees where id=employee);
  assert not exists(select 1 from public.hr_discipline where id=case_key);
  assert not exists(select 1 from public.hr_employee_files where id=file_key);
+ assert not exists(select 1 from storage.objects where bucket_id='erp-private' and name=upload->>'path');
  perform set_config('request.jwt.claims',owner_claims,true);
  perform public.hr_execute('discipline.submit',jsonb_build_object('id',case_key,'outcome','Verification outcome'));
  select workflow_id into approval from public.hr_discipline where id=case_key;
@@ -105,6 +112,65 @@ begin
  perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
  perform public.hr_execute('discipline.finalize',jsonb_build_object('id',case_key));
  assert (select status='approved' from public.hr_discipline where id=case_key);
+ perform set_config('request.jwt.claims',owner_claims,true);
+
+ development_data:=jsonb_build_object('departmentId',department,'reviewerId',owner,
+   'startsOn',erp_private.finance_today()-7,'endsOn',erp_private.finance_today(),'reviewOn',erp_private.finance_today());
+ template_key:=public.hr_develop('development.template',jsonb_build_object('name','Probation fixture','kind','probation',
+   'instructions','Confirm review outcome','versionId',version_key));
+ evaluation:=public.hr_develop('development.assign',development_data||jsonb_build_object('templateId',template_key,'employeeId',no_login));
+ assert (public.hr_dashboard()->>'probation_reviews')::int=1;
+ perform public.hr_develop('development.submit',jsonb_build_object('id',evaluation,'assessment','Review complete','outcome','confirmed'));
+ select workflow_id into approval from public.hr_development where id=evaluation;
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ perform public.hr_develop('development.finalize',jsonb_build_object('id',evaluation));
+ assert (select status='approved' and outcome='confirmed' from public.hr_development where id=evaluation);
+ perform set_config('request.jwt.claims',owner_claims,true);
+ template_key:=public.hr_develop('development.template',jsonb_build_object('name','Performance fixture','kind','performance',
+   'instructions','Assess objectives','versionId',version_key));
+ evaluation:=public.hr_develop('development.assign',development_data||jsonb_build_object('templateId',template_key,'employeeId',employee));
+ perform set_config('request.jwt.claims',staff_claims,true);
+ perform public.hr_develop('development.feedback',jsonb_build_object('id',evaluation,'feedback','Employee feedback fixture'));
+ perform set_config('request.jwt.claims',owner_claims,true);
+ perform public.hr_develop('development.submit',jsonb_build_object('id',evaluation,'assessment','Assessed objectives','outcome','Completed review'));
+ select workflow_id into approval from public.hr_development where id=evaluation;
+ perform set_config('request.jwt.claims',staff_claims,true);
+ assert not exists(select 1 from public.hr_development where id=evaluation);
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ perform public.hr_develop('development.finalize',jsonb_build_object('id',evaluation));
+ perform set_config('request.jwt.claims',staff_claims,true);
+ assert (select status='approved' and feedback='Employee feedback fixture' from public.hr_development where id=evaluation);
+ perform set_config('request.jwt.claims',owner_claims,true);
+ template_key:=public.hr_develop('development.template',jsonb_build_object('name','KPI fixture','kind','kpi',
+   'instructions','Measure completed reviews','versionId',version_key));
+ evaluation:=public.hr_develop('development.assign',development_data||jsonb_build_object('templateId',template_key,'targetValue','12.5','measureUnit','items'));
+ perform public.hr_develop('development.submit',jsonb_build_object('id',evaluation,'assessment','Measure recorded','outcome','Target reached','actualValue','12.75'));
+ select workflow_id into approval from public.hr_development where id=evaluation;
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ perform public.hr_develop('development.finalize',jsonb_build_object('id',evaluation));
+ assert (select employee_id is null and target_value=12.5 and actual_value=12.75 and status='approved' from public.hr_development where id=evaluation);
+ perform set_config('request.jwt.claims',owner_claims,true);
+ template_key:=public.hr_develop('development.template',jsonb_build_object('name','Training fixture','kind','training',
+   'instructions','Verify training certification','versionId',version_key));
+ evaluation:=public.hr_develop('development.assign',development_data||jsonb_build_object('templateId',template_key,'employeeId',no_login));
+ perform public.hr_develop('development.submit',jsonb_build_object('id',evaluation,'assessment','Attendance confirmed','outcome','Completed',
+   'attendedOn',erp_private.finance_today(),'certificate','Training evidence fixture','expiresOn',erp_private.finance_today()+30));
+ select workflow_id into approval from public.hr_development where id=evaluation;
+ perform set_config('request.jwt.claims',reviewer_claims,true);
+ perform public.erp_execute('workflow.approve',jsonb_build_object('id',approval,'revision',2));
+ perform public.hr_develop('development.finalize',jsonb_build_object('id',evaluation));
+ assert (public.hr_dashboard()->>'training_completed')::int=1;
+ perform set_config('request.jwt.claims',owner_claims,true);
+ attendance_method:=public.hr_develop('attendance.method','{"name":"Verification register","policyReference":"Approved fixture policy"}');
+ perform public.hr_develop('attendance.record',jsonb_build_object('employeeId',employee,'methodId',attendance_method,
+   'attendedOn',erp_private.finance_today(),'status','present'));
+ perform set_config('request.jwt.claims',outsider_claims,true);
+ assert not exists(select 1 from public.hr_attendance where employee_id=employee);
+ perform set_config('request.jwt.claims',staff_claims,true);
+ assert exists(select 1 from public.hr_attendance where employee_id=employee and status='present');
  perform set_config('request.jwt.claims',owner_claims,true);
  checklist:=public.hr_execute('checklist.publish','{"name":"Exit fixture","kind":"exit","items":[{"label":"Return laptop","kind":"asset"},{"label":"Brief replacement","kind":"knowledge"},{"label":"Department clearance","kind":"clearance"}]}');
  process_key:=public.hr_execute('exit.start',jsonb_build_object('employeeId',employee,'checklistId',checklist,
@@ -127,4 +193,8 @@ begin
  assert not exists(select 1 from public.hr_leave where id=leave_key);
 end;
 $$;
+reset role;
+do $$begin
+ assert exists(select 1 from public.notifications n where n.kind='hr_review_reminder' and deliver_at>now()+interval '1 day');
+end;$$;
 rollback;

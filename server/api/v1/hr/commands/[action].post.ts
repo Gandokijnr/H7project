@@ -15,12 +15,16 @@ export default apiHandler('hr.command', async (event) => {
   await getStaffContext(supabase)
   const payload = await readInput(event, hrCommands[action])
   const file = action.startsWith('file.')
-  const development = action.startsWith('development.') || action.startsWith('attendance.')
+  const development =
+    action.startsWith('development.') || action.startsWith('attendance.')
   const result = databaseResult(
-    await supabase.rpc(file ? 'hr_file' : development ? 'hr_develop' : 'hr_execute', {
-      action_name: action,
-      payload,
-    }),
+    await supabase.rpc(
+      file ? 'hr_file' : development ? 'hr_develop' : 'hr_execute',
+      {
+        action_name: action,
+        payload,
+      },
+    ),
   )
   return file ? result : { id: result }
 })

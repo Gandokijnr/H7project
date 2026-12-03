@@ -7,6 +7,7 @@ const props = defineProps<{
   employeeId: string
   caseId?: string
   files: HrFile[]
+  readOnly?: boolean
   refresh: () => Promise<void>
 }>()
 const { busy, feedback, run } = useOperation()
@@ -75,7 +76,11 @@ function download(file: HrFile) {
 <template>
   <div>
     <p v-if="feedback" role="status">{{ feedback }}</p>
-    <form class="erp-form sm:grid-cols-[1fr_auto]" @submit.prevent="upload">
+    <form
+      v-if="!readOnly"
+      class="erp-form sm:grid-cols-[1fr_auto]"
+      @submit.prevent="upload"
+    >
       <label
         >Supporting document<input
           ref="picker"

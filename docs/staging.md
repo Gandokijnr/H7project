@@ -56,3 +56,12 @@ Run the browser journey with separate authorized accounts and verify the actual 
 3. Confirm the Supabase project-wide upload limit permits the intended file size. Upload a construction file larger than 6 MiB, interrupt the transfer, and retry the same file in the same browser session. Publish a revision and verify that a restricted account cannot download either version. [Supabase resumable uploads](https://supabase.com/docs/guides/storage/uploads/resumable-uploads)
 4. Report a defect with a site photo. Submit repair evidence and close it only after approval. Confirm that the defect appears on the project dashboard until closure.
 5. Apply a company-approved handover policy to a synthetic purchase. Try completing handover before approval or below the configured payment threshold. Then file the acknowledgment and complete an eligible, approved handover. Verify that inventory changes to Handed Over and the Finance balance stays the same.
+
+## Human Resources acceptance
+
+1. Configure the approved HR workflow versions, leave types, annual entitlements, onboarding and exit templates, and policy text in staging. Use synthetic employees, an independent approver, and a separate account for access-denial checks.
+2. Create one employee with an ERP login and another without one. Verify the HR directory, manager link, and supporting document access. Confirm that scoped readers cannot see confidential contacts, case details, or exit interview records.
+3. Approve a policy version, acknowledge it as the employee, upload an onboarding document, and complete the checklist. Verify that incomplete checklists and draft policy acknowledgments are denied.
+4. Apply for leave across a weekend. Confirm the configured day calculation, pending reservation, overlap protection, independent approval, and final balance. Check the leave calendar and history.
+5. Run an assigned disciplinary review and an approved exit. Complete clearance, asset return, and knowledge transfer. Record an interview and verify that the linked account's open session loses access while HR can still see employment history.
+6. Publish templates for probation, performance, KPIs, and training. Verify review reminders, employee feedback, actual KPI results, approved training and expiry reminders, and the dashboard. Record attendance under a configured approved method.

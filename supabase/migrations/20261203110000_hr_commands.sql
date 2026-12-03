@@ -66,12 +66,15 @@ begin
        union select m.id,m.manager_id from public.hr_employees m join managers a on a.manager_id=m.id
      ) select 1 from managers where id=target) then raise check_violation; end if;
    if target is null then
+     if staff_key is not null and not erp_private.has_permission('staff.manage') then raise insufficient_privilege; end if;
      insert into public.hr_employees(reference,full_name,staff_id,department_id,manager_id,designation,employment_type,started_on)
      values(btrim(payload->>'reference'),btrim(payload->>'fullName'),staff_key,department_key,manager_key,
        btrim(payload->>'designation'),btrim(payload->>'employmentType'),(payload->>'startedOn')::date) returning id into target;
    else
      select * into strict e from public.hr_employees where id=target for update;
      if e.status<>'active' then raise check_violation; end if;
+     if staff_key is distinct from e.staff_id and (e.staff_id is not null or not erp_private.has_permission('staff.manage'))
+       then raise insufficient_privilege; end if;
      update public.hr_employees set reference=btrim(payload->>'reference'),full_name=btrim(payload->>'fullName'),
        staff_id=staff_key,department_id=department_key,manager_id=manager_key,designation=btrim(payload->>'designation'),
        employment_type=btrim(payload->>'employmentType'),started_on=(payload->>'startedOn')::date where id=target;
@@ -172,12 +175,16 @@ begin
      and kind=case when action_name='exit.start' then 'exit' else 'onboarding' end;
    if e.status<>'active' or (template.kind='onboarding' and exists(
        select 1 from public.hr_processes where employee_id=e.id and kind='onboarding' and status='completed'))
-     or (template.kind='exit' and ((payload->>'effectiveOn') is null or nullif(btrim(payload->>'reason'),'') is null))
+     or (template.kind='exit' and ((payload->>'effectiveOn') is null or (payload->>'effectiveOn')::date<e.started_on
+       or nullif(btrim(payload->>'reason'),'') is null))
      then raise check_violation; end if;
    insert into public.hr_processes(employee_id,kind,checklist_id,status,reason,effective_on,created_by)
      values(e.id,template.kind,template.id,case when template.kind='exit' then 'pending' else 'open' end,
        payload->>'reason',(payload->>'effectiveOn')::date,auth.uid()) returning id into target;
    if template.kind='exit' then
+     if e.staff_id is not null and exists(select 1 from public.workflow_steps s
+       where s.version_id=settings.exit_workflow and e.staff_id=any(array[s.approver_id]||s.parallel_approver_ids))
+       then raise check_violation; end if;
      approval:=erp_private.hr_start('hr_process',target,e.department_id,settings.exit_workflow,'Employee exit approval');
      update public.hr_processes set workflow_id=approval where id=target;
      select id into strict ref from public.record_references where record_type='hr_process' and record_id=target;
@@ -220,6 +227,8 @@ begin
      if not erp_private.hr_has('hr.finalize',e.id) or p.created_by=auth.uid() then raise insufficient_privilege; end if;
      decision:=erp_private.finance_outcome(p.workflow_id);
      if p.kind<>'exit' or p.status<>'pending' or decision is null or decision not in ('approved','rejected','returned') then raise check_violation; end if;
+     if decision='approved' and exists(select 1 from public.workflow_history
+       where instance_id=p.workflow_id and action='workflow.approve' and actor_id=e.staff_id) then raise check_violation; end if;
      update public.hr_processes set status=case when decision='approved' then 'approved' else 'rejected' end where id=p.id;
      if decision<>'approved' then
        update public.hr_employees set status='active' where id=e.id;
@@ -227,9 +236,10 @@ begin
          and status in ('open','in_progress');
      end if;
    else
-     if not erp_private.hr_has('hr.finalize',e.id) or not erp_private.hr_has('hr.confidential',e.id) or p.created_by=auth.uid() then raise insufficient_privilege; end if;
+     if not erp_private.hr_has('hr.finalize',e.id) or not erp_private.hr_has('hr.confidential',e.id) or p.created_by=auth.uid()
+       or e.staff_id=auth.uid() then raise insufficient_privilege; end if;
      if p.kind<>'exit' or p.status<>'approved' or p.effective_on is null or p.effective_on>erp_private.finance_today()
-       or nullif(btrim(payload->>'interview'),'') is null or exists(select 1 from public.hr_process_items where process_id=p.id and completed_at is null)
+       or exists(select 1 from public.hr_process_items where process_id=p.id and completed_at is null)
        then raise check_violation; end if;
      if e.staff_id is not null then
        select * into strict profile from public.staff_profiles where id=e.staff_id for update;
@@ -239,8 +249,10 @@ begin
        end if;
      end if;
      update public.hr_employees set status='exited',exited_on=p.effective_on where id=e.id;
-     insert into public.hr_exit_interviews(process_id,employee_id,notes,recorded_by)
-       values(p.id,e.id,btrim(payload->>'interview'),auth.uid());
+     if nullif(btrim(payload->>'interview'),'') is not null then
+       insert into public.hr_exit_interviews(process_id,employee_id,notes,recorded_by)
+         values(p.id,e.id,btrim(payload->>'interview'),auth.uid());
+     end if;
      update public.hr_processes set status='completed',completed_at=clock_timestamp() where id=p.id;
    end if;
    approval:=p.workflow_id;

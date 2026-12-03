@@ -62,3 +62,11 @@
 - Approved progress is the weighted average of approved milestone percentages. A planned dependency normally finishes before successor work begins. A manager can explicitly permit overlap.
 - A separate staff member applies the shared workflow's decision. Pending updates leave recorded progress unchanged. Approved repair evidence closes the defect.
 - Handover requires an allocated unit, scheduled date, completed company checklist, applicable issued documents, cleared defects, approved workflow, and a filed unit acknowledgment. Finance eligibility is checked at submission and completion using the configured threshold and net verified payments.
+
+## Human Resources
+
+- An employee can be hired and onboarded without an ERP account. Account deactivation preserves the employee record, and existing account links cannot be transferred to another employee.
+- HR supplies entitlements by employee, leave type, and year. Leave types choose calendar days or Monday through Friday without a holiday calendar. Applications spanning a year boundary must be split. Pending requests reserve days and overlap is blocked when either participating leave policy requires it.
+- Checklist completion requires the relevant filed document or acknowledged policy where the item calls for it. Available policy text is published with an effective date and acknowledgment is recorded against its exact version.
+- Exit completion requires the approved workflow, due effective date, and checklist clearance. An authorized operator can file an interview record. Linked account deactivation uses the existing staff checks.
+- Attendance starts with a company-approved recording method and policy reference. Performance feedback comes from the employee. A named reviewer submits assessment outcomes for approval.

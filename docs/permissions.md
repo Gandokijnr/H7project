@@ -71,3 +71,10 @@ Pending parallel approvers use the same workflow permissions and scope as sequen
 - Grant the appropriate existing Projects access and scoped `construction.view`, `construction.record`, `construction.manage`, or `construction.approve` permissions. Construction scopes are evaluated against the owning project.
 - Staff submitting records to review also need the existing workflow create and submit permissions. Assigned approvers use their existing workflow decision permissions.
 - Construction handover requires both the applicable construction permission and scoped `admin.handover`. Private file access follows the project permission and upload ownership.
+
+## Human Resources
+
+- `hr.view` and `hr.manage` use department or global scope. `hr.confidential` separately controls contact details, employee evidence, attendance, and exit interviews. An active employee with a linked login can access their own permitted records.
+- `hr.discipline` is required along with explicit case assignment or authorship to view a disciplinary record and its evidence. The named reviewer applies the approved workflow outcome.
+- `hr.finalize` controls post-approval finalization. An active ERP account link or deactivation also requires the existing `staff.manage` grant. Exit completion invalidates old sessions through the existing staff command.
+- Assigned reviewers can view their development records. Confidential HR staff can view records in scope. Employees can give feedback on open performance reviews and see approved outcomes.

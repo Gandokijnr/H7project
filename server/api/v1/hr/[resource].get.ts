@@ -6,10 +6,10 @@ import { validateInput } from '../../../core/validation'
 import { databaseResult, getStaffContext } from '../../../modules/core/database'
 
 const resources = {
-  'development-templates': ['hr_development_templates','id',null,null],
-  development: ['hr_development','id','employee_id',null],
-  'attendance-methods': ['hr_attendance_methods','id',null,null],
-  attendance: ['hr_attendance','id','employee_id',null],
+  'development-templates': ['hr_development_templates', 'id', null, null],
+  development: ['hr_development', 'id', 'employee_id', null],
+  'attendance-methods': ['hr_attendance_methods', 'id', null, null],
+  attendance: ['hr_attendance', 'id', 'employee_id', null],
   employees: ['hr_employees', 'id', null, null],
   private: ['hr_employee_private', 'employee_id', 'employee_id', null],
   settings: ['hr_settings', 'singleton', null, null],

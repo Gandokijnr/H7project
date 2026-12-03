@@ -61,3 +61,9 @@ The Client Relations workspace links to the Sales customer and property records.
 Construction extends the existing Projects workspace and uses the shared workflow engine for progress, daily and weekly reports, repairs, updates, and handover. Weighted progress is calculated in PostgreSQL. Files extend the existing project file repository with a private Supabase Storage namespace. The browser transfers resumable chunks directly to Storage and uses short-lived download links.
 
 Handover reuses the Administration handover, inventory allocation, and Finance balance. Finalization locks the authoritative purchase and unit, rechecks eligibility, and invokes the existing inventory transition. Project updates link approved content to active purchases for future delivery channels.
+
+## Human Resources
+
+HR employee records link optionally to staff login accounts. Scoped database commands use the existing workflow engine and private Storage. Employee contacts, disciplinary cases, and exit interviews have independent access policies. Exit completion calls the existing staff-account command so department head cleanup and session invalidation apply.
+
+Probation, performance, KPI, and training use typed review records tied to published templates, shared tasks, and approval history. Attendance records store the configured method, date, outcome, and responsible staff member. Payroll remains an external integration once Hall 7 confirms its provider.

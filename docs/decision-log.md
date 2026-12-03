@@ -60,3 +60,10 @@
 - Use weighted milestones and preserve the approved observations that produced each milestone's current progress.
 - Extend project file metadata and reuse Supabase Storage. Reserve unique object paths for file revisions and finalize only after validating the stored object's type and size.
 - Keep company financial thresholds configurable for handover. Use the existing inventory transition after rechecking the purchase, allocation, and approval under lock.
+
+## Phase 9
+
+- Use an optional link from employee to staff identity. Keep confidential records and evidence behind separate grants.
+- Reserve pending leave in a database transaction and require an explicit annual entitlement. Preserve the day-count basis of each application.
+- Pin policy acknowledgments to immutable versions and use the existing staff account deactivation command at the end of an approved exit.
+- Reuse shared task and approval services for development reviews. Require a configured policy reference before recording attendance. Defer payroll integration until its provider is confirmed.

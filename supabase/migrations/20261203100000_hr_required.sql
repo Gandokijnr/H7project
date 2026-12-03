@@ -1,6 +1,9 @@
-insert into public.permissions(code) values ('hr.view'),('hr.manage'),('hr.confidential'),('hr.discipline'),('hr.finalize');
+insert into public.permissions(code) values ('hr.view'),('hr.manage'),('hr.confidential'),('hr.discipline'),('hr.finalize')
+ on conflict (code) do nothing;
 insert into public.role_permissions(role_id,permission_code)
- select r.id,p.code from public.roles r cross join public.permissions p where r.system_role and p.code like 'hr.%';
+ select r.id,p.code from public.roles r cross join public.permissions p where r.system_role
+   and p.code in ('hr.view','hr.manage','hr.confidential','hr.discipline','hr.finalize')
+ on conflict (role_id,permission_code) do nothing;
 
 create table public.hr_employees(
  id uuid primary key default gen_random_uuid(),
@@ -202,7 +205,8 @@ create policy hr_leave_read on public.hr_leave for select to authenticated using
 create policy hr_policy_category_read on public.hr_policy_categories for select to authenticated using(erp_private.active_staff());
 create policy hr_policy_read on public.hr_policies for select to authenticated using(erp_private.active_staff());
 create policy hr_policy_version_read on public.hr_policy_versions for select to authenticated using(erp_private.active_staff()
- and ((status='approved' and effective_on<=erp_private.finance_today()) or erp_private.has_permission('hr.manage')));
+ and ((status='approved' and effective_on<=erp_private.finance_today())
+  or erp_private.has_permission('hr.manage') or erp_private.has_permission('hr.finalize')));
 create policy hr_ack_read on public.hr_acknowledgments for select to authenticated using(erp_private.hr_has('hr.view',employee_id) or erp_private.hr_self(employee_id));
 create policy hr_checklist_read on public.hr_checklists for select to authenticated using(erp_private.any_permission('hr.manage'));
 create policy hr_process_read on public.hr_processes for select to authenticated using(erp_private.hr_has('hr.view',employee_id));

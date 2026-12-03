@@ -37,7 +37,7 @@ const props = defineProps<{
   refresh: () => Promise<void>
 }>()
 const session = useStaffSession()
-const { can } = usePermissions()
+const { can, global } = usePermissions()
 const { busy, feedback, run } = useOperation()
 const tab = ref<'profile' | 'leave' | 'processes' | 'discipline'>('profile')
 const own = computed(
@@ -267,7 +267,7 @@ function startProcess() {
               v-model="editor.departmentId"
               :departments="departments"
           /></label>
-          <label
+          <label v-if="!employee.staff_id && global('staff.manage')"
             >ERP staff account<MemberSelect
               v-model="editor.staffId"
               :members="members"
@@ -599,7 +599,6 @@ function startProcess() {
             >Confidential exit interview<textarea
               v-model="interviews[process.id]"
               maxlength="8000"
-              required
             />
           </label>
           <button class="erp-primary" :disabled="busy">
@@ -666,20 +665,12 @@ function startProcess() {
         </h2>
         <p class="mb-3 whitespace-pre-wrap">{{ row.narrative }}</p>
         <HrFiles
-          v-if="row.status === 'open'"
           :employee-id="employee.id"
           :case-id="row.id"
+          :read-only="row.status !== 'open'"
           :files="files.filter((file) => file.case_id === row.id)"
           :refresh="loadFiles"
         />
-        <ul v-else class="mb-4">
-          <li
-            v-for="file in files.filter((entry) => entry.case_id === row.id)"
-            :key="file.id"
-          >
-            {{ file.name }}
-          </li>
-        </ul>
         <p v-if="row.outcome" class="mb-3 whitespace-pre-wrap">
           {{ row.outcome }}
         </p>

@@ -14,21 +14,47 @@ export const hrQuery = paginationSchema.extend({
 })
 export const hrCommands = {
   'development.template': z.object({
-    name, kind: z.enum(['probation','performance','kpi','training']), instructions: note, versionId: id,
+    name,
+    kind: z.enum(['probation', 'performance', 'kpi', 'training']),
+    instructions: note,
+    versionId: id,
   }),
   'development.assign': z.object({
-    employeeId: optionalId, departmentId: optionalId, templateId: id, reviewerId: id,
-    startsOn: date, endsOn: date, reviewOn: date, targetValue: z.string().regex(/^-?\d{1,12}(\.\d{1,4})?$/).nullish(),
+    employeeId: optionalId,
+    departmentId: optionalId,
+    templateId: id,
+    reviewerId: id,
+    startsOn: date,
+    endsOn: date,
+    reviewOn: date,
+    targetValue: z
+      .string()
+      .regex(/^-?\d{1,12}(\.\d{1,4})?$/)
+      .nullish(),
     measureUnit: z.string().trim().max(60).nullish(),
   }),
   'development.feedback': target.extend({ feedback: note }),
   'development.submit': target.extend({
-    assessment: note, outcome: label, actualValue: z.string().regex(/^-?\d{1,12}(\.\d{1,4})?$/).nullish(),
-    attendedOn: date.nullish(), expiresOn: date.nullish(), certificate: z.string().trim().max(180).nullish(),
+    assessment: note,
+    outcome: label,
+    actualValue: z
+      .string()
+      .regex(/^-?\d{1,12}(\.\d{1,4})?$/)
+      .nullish(),
+    attendedOn: date.nullish(),
+    expiresOn: date.nullish(),
+    certificate: z.string().trim().max(180).nullish(),
   }),
   'development.finalize': target,
-  'attendance.method': z.object({ name: label, policyReference: z.string().trim().min(1).max(180) }),
-  'attendance.record': employee.extend({ methodId: id, attendedOn: date, status: z.enum(['present','absent','excused']) }),
+  'attendance.method': z.object({
+    name: label,
+    policyReference: z.string().trim().min(1).max(180),
+  }),
+  'attendance.record': employee.extend({
+    methodId: id,
+    attendedOn: date,
+    status: z.enum(['present', 'absent', 'excused']),
+  }),
   'settings.save': z.object({
     leaveWorkflow: optionalId,
     disciplineWorkflow: optionalId,
@@ -112,7 +138,9 @@ export const hrCommands = {
   'checklist.complete': target.extend({ fileId: optionalId }),
   'onboarding.complete': target,
   'exit.review': target,
-  'exit.complete': target.extend({ interview: note }),
+  'exit.complete': target.extend({
+    interview: z.string().trim().max(8000).nullish(),
+  }),
   'discipline.create': employee.extend({
     incidentOn: date,
     title: name,

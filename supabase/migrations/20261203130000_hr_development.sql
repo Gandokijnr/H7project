@@ -189,7 +189,7 @@ returns jsonb language sql stable security invoker set search_path='' as $$
    and (day_basis='calendar' or extract(isodow from erp_private.finance_today())<6)),
  'pending_leave',(select count(*) from public.hr_leave where status='pending'),
  'probation_reviews',(select count(*) from public.hr_development where kind='probation' and status in ('open','pending')
-   and review_on<=erp_private.finance_today()+30),
+   and review_on between erp_private.finance_today() and erp_private.finance_today()+30),
  'performance_reviews',(select count(*) from public.hr_development where kind='performance' and status in ('open','pending')),
  'training_completed',(select count(*) from public.hr_development where kind='training' and status='approved')
  );

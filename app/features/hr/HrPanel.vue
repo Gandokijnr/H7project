@@ -6,6 +6,7 @@ import DepartmentSelect from '~/features/core/DepartmentSelect.vue'
 import MemberSelect from '~/features/core/MemberSelect.vue'
 import HrEmployee from './HrEmployee.vue'
 import HrPolicies from './HrPolicies.vue'
+import HrDevelopment from './HrDevelopment.vue'
 import {
   hrCommand,
   hrList,
@@ -14,11 +15,11 @@ import {
   type ProcessItem,
 } from './data'
 defineProps<{ section: string }>()
-const { can } = usePermissions()
+const { can, global } = usePermissions()
 const { busy, feedback, run } = useOperation()
-const tab = ref<'employees' | 'policies' | 'dashboard' | 'activities'>(
-  'employees',
-)
+const tab = ref<
+  'employees' | 'policies' | 'dashboard' | 'activities' | 'development'
+>('employees')
 const employees = ref<Employee[]>([])
 const members = ref<Member[]>([])
 const departments = ref<Department[]>([])
@@ -30,6 +31,9 @@ const dashboard = ref<{
   onboarding: number
   on_leave: number
   pending_leave: number
+  probation_reviews: number
+  performance_reviews: number
+  training_completed: number
 }>()
 const selected = ref('')
 const query = ref('')
@@ -138,6 +142,14 @@ function complete(id: string) {
         Assigned HR activities
       </button>
       <button
+        type="button"
+        class="erp-button"
+        :aria-pressed="tab === 'development'"
+        @click="tab = 'development'"
+      >
+        Development and attendance
+      </button>
+      <button
         v-if="can('hr.view')"
         type="button"
         class="erp-button"
@@ -153,6 +165,12 @@ function complete(id: string) {
       :employees="employees"
       :members="members"
     />
+    <HrDevelopment
+      v-else-if="tab === 'development'"
+      :employees="employees"
+      :members="members"
+      :departments="departments"
+    />
     <template v-else-if="tab === 'dashboard' && dashboard">
       <dl class="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <div
@@ -162,6 +180,9 @@ function complete(id: string) {
             ['Pending onboarding', dashboard.onboarding],
             ['Employees on leave', dashboard.on_leave],
             ['Pending leave approvals', dashboard.pending_leave],
+            ['Upcoming probation reviews', dashboard.probation_reviews],
+            ['Outstanding performance reviews', dashboard.performance_reviews],
+            ['Training completions', dashboard.training_completed],
           ]"
           :key="label"
           class="rounded border border-line bg-surface p-4"
@@ -265,7 +286,7 @@ function complete(id: string) {
               type="date"
               required
           /></label>
-          <label
+          <label v-if="global('staff.manage')"
             >ERP staff account<MemberSelect
               v-model="editor.staffId"
               :members="members"

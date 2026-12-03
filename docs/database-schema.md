@@ -81,6 +81,14 @@ Apply the first-admin migrations through `20261203010000_restrict_first_admin_si
 - `project_files` stores construction classification, size, and revision metadata. The private `erp-construction` bucket uses distinct paths for each version.
 - `construction_handover_policies` stores the company checklist, required document kinds, and configured payment threshold. `admin_handovers` holds the approval reference, frozen policy snapshot, and filed acknowledgment.
 
+## Human Resources
+
+- `hr_employees` stores employee references, employment details, manager, and optional staff identity. `hr_employee_private` stores restricted contact and personal details.
+- `hr_leave_types`, `hr_entitlements`, and `hr_leave` store configured policy and requests. The scoped `hr_leave_balances` view separates approved use and pending reservations.
+- `hr_checklists`, `hr_processes`, and `hr_process_items` support onboarding and exit through existing staff tasks. `hr_exit_interviews`, `hr_discipline`, and `hr_employee_files` keep confidential evidence scoped.
+- `hr_policies` and `hr_policy_versions` store reviewed versions and effective dates. `hr_acknowledgments` identifies the exact version and records any filed offline evidence.
+- `hr_development_templates` and `hr_development` store probation, performance, KPI, and training reviews. `hr_attendance_methods` records the approved policy reference for each method used by `hr_attendance`.
+
 - `sales_customers.address` extends the source customer record. `sales_offers.quoted_price` and `quoted_terms` capture approved offer inputs submitted in Sales.
 - `admin_kyc_types` defines configurable requirements. `admin_kyc_files` stores private upload and review metadata with a previous-version link and at most one current file per type and customer.
 - `admin_templates` and `admin_template_versions` preserve approved source text, numbering rules, workflow version, publisher, and signatory. Private counters are keyed by prefix and year segment.
